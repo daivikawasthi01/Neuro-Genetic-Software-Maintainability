@@ -1,0 +1,98 @@
+[
+ {
+  "repo": "python/mypy",
+  "files": 326,
+  "langs": {
+   "python": 326
+  },
+  "changed_share": 0.5705521472392638,
+  "commits_per_file": 4.6656441717791415,
+  "max_over_mean": 26.577251808021035,
+  "top10_share": 0.6259040105193951,
+  "end_commit": "6934a9d01cab6226a64b38642e124368f8ddc653"
+ },
+ {
+  "repo": "dask/dask",
+  "files": 180,
+  "langs": {
+   "python": 180
+  },
+  "changed_share": 0.6722222222222223,
+  "commits_per_file": 2.2333333333333334,
+  "max_over_mean": 9.850746268656716,
+  "top10_share": 0.4253731343283582,
+  "end_commit": "9dc535daa30d7d36d63d4a003b54342fbc7032db"
+ },
+ {
+  "repo": "vitejs/vite",
+  "files": 252,
+  "langs": {
+   "typescript": 252
+  },
+  "changed_share": 0.5634920634920635,
+  "commits_per_file": 4.301587301587301,
+  "max_over_mean": 16.738007380073803,
+  "top10_share": 0.5996309963099631,
+  "end_commit": "238ad811c7fb9e4730cbd317d0657867ed3447b3"
+ },
+ {
+  "repo": "honojs/hono",
+  "files": 187,
+  "langs": {
+   "typescript": 187
+  },
+  "changed_share": 0.6256684491978609,
+  "commits_per_file": 2.1176470588235294,
+  "max_over_mean": 7.083333333333333,
+  "top10_share": 0.4494949494949495,
+  "end_commit": "e2740d5a1bd0b4254e517e3af8b60789284bc7bd"
+ },
+ {
+  "repo": "junit-team/junit-framework",
+  "files": 843,
+  "langs": {
+   "java": 843
+  },
+  "changed_share": 0.9976275207591934,
+  "commits_per_file": 1.531435349940688,
+  "max_over_mean": 5.223857474825716,
+  "top10_share": 0.25484120836560803,
+  "end_commit": "483a6f028228230d1ba759f91fdd1b7848ff601a"
+ },
+ {
+  "repo": "apache/maven",
+  "files": 1526,
+  "langs": {
+   "java": 1526
+  },
+  "changed_share": 0.1834862385321101,
+  "commits_per_file": 0.39384010484927917,
+  "max_over_mean": 93.94675540765391,
+  "top10_share": 0.7870216306156406,
+  "end_commit": "24d371b52b97387854771c9cfcd009474bce2086"
+ },
+ {
+  "repo": "jellyfin/jellyfin",
+  "files": 1729,
+  "langs": {
+   "csharp": 1729
+  },
+  "changed_share": 0.3042220936957779,
+  "commits_per_file": 1.0618854829381146,
+  "max_over_mean": 77.22113289760348,
+  "top10_share": 0.7598039215686274,
+  "end_commit": "4910aafa1a8227a65a037d3d2d299a32691e4de3"
+ },
+ {
+  "repo": "NLog/NLog",
+  "files": 432,
+  "langs": {
+   "csharp": 432
+  },
+  "changed_share": 0.39351851851851855,
+  "commits_per_file": 1.0578703703703705,
+  "max_over_mean": 21.7417943107221,
+  "top10_share": 0.5667396061269147,
+  "end_commit": "8756bb5f78bddf8afbec51e12ac6aca2ec4c0f54"
+ }
+]

@@ -1,0 +1,98 @@
+[
+ {
+  "repo": "pytest-dev/pytest",
+  "files": 98,
+  "langs": {
+   "python": 98
+  },
+  "changed_share": 0.673469387755102,
+  "commits_per_file": 6.122448979591836,
+  "max_over_mean": 9.963333333333335,
+  "top10_share": 0.44166666666666665,
+  "end_commit": "2cd217e5b8842f842bc6e25514db8946b3108b2d"
+ },
+ {
+  "repo": "sphinx-doc/sphinx",
+  "files": 231,
+  "langs": {
+   "python": 231
+  },
+  "changed_share": 0.5454545454545454,
+  "commits_per_file": 1.5974025974025974,
+  "max_over_mean": 15.02439024390244,
+  "top10_share": 0.5636856368563685,
+  "end_commit": "e44a40eb2f810558ccd9da1425421270ccb81351"
+ },
+ {
+  "repo": "TanStack/query",
+  "files": 261,
+  "langs": {
+   "typescript": 261
+  },
+  "changed_share": 0.5632183908045977,
+  "commits_per_file": 1.5632183908045978,
+  "max_over_mean": 10.235294117647058,
+  "top10_share": 0.4411764705882353,
+  "end_commit": "1566c16de7efeb22739209e07310661d91954a78"
+ },
+ {
+  "repo": "apollographql/apollo-client",
+  "files": 348,
+  "langs": {
+   "typescript": 348
+  },
+  "changed_share": 0.2557471264367816,
+  "commits_per_file": 0.7787356321839081,
+  "max_over_mean": 25.682656826568266,
+  "top10_share": 0.7601476014760148,
+  "end_commit": "70e3a11d93c8ef8d64aa2a7d12b02b773a57c7ca"
+ },
+ {
+  "repo": "FasterXML/jackson-databind",
+  "files": 554,
+  "langs": {
+   "java": 554
+  },
+  "changed_share": 0.6624548736462094,
+  "commits_per_file": 2.0866425992779782,
+  "max_over_mean": 15.814878892733566,
+  "top10_share": 0.43944636678200694,
+  "end_commit": "667475cf4fdb46c15c79fc26b0307b054de6626e"
+ },
+ {
+  "repo": "apache/commons-lang",
+  "files": 255,
+  "langs": {
+   "java": 255
+  },
+  "changed_share": 0.8862745098039215,
+  "commits_per_file": 4.76078431372549,
+  "max_over_mean": 13.023064250411862,
+  "top10_share": 0.34925864909390447,
+  "end_commit": "efc78779c293f5fb516fec4650a8203ceba1bd85"
+ },
+ {
+  "repo": "dotnet/orleans",
+  "files": 1678,
+  "langs": {
+   "csharp": 1678
+  },
+  "changed_share": 0.6716328963051251,
+  "commits_per_file": 1.796185935637664,
+  "max_over_mean": 16.70205706702057,
+  "top10_share": 0.37690776376907764,
+  "end_commit": "c9649c32492ebefacecd89d6fdef918adede6cdf"
+ },
+ {
+  "repo": "files-community/Files",
+  "files": 1028,
+  "langs": {
+   "csharp": 1028
+  },
+  "changed_share": 0.7354085603112841,
+  "commits_per_file": 2.122568093385214,
+  "max_over_mean": 21.67186067827681,
+  "top10_share": 0.4298808432630614,
+  "end_commit": "ee1229c02fe245db42be81298bdf0a1aa80ec8c1"
+ }
+]

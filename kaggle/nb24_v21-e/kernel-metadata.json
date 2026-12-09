@@ -1,0 +1,15 @@
+{
+ "id": "rohitkumarsingh007/ngm-v21-e",
+ "title": "ngm-v21-e",
+ "code_file": "ngm-v21-e.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "rohitkumarsingh007/ngm-src-v8"
+ ],
+ "competition_sources": [],
+ "kernel_sources": []
+}

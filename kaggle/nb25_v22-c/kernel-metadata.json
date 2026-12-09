@@ -1,0 +1,15 @@
+{
+ "id": "rohitkumarsingh007/ngm-v22-c",
+ "title": "ngm-v22-c",
+ "code_file": "ngm-v22-c.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "rohitkumarsingh007/ngm-src-v8"
+ ],
+ "competition_sources": [],
+ "kernel_sources": []
+}

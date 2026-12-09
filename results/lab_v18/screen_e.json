@@ -1,0 +1,98 @@
+[
+ {
+  "repo": "pydata/xarray",
+  "files": 122,
+  "langs": {
+   "python": 122
+  },
+  "changed_share": 0.7295081967213115,
+  "commits_per_file": 3.8278688524590163,
+  "max_over_mean": 12.01713062098501,
+  "top10_share": 0.4539614561027837,
+  "end_commit": "8ea7c88504730ec16c0620e88b4f10d2068d1a31"
+ },
+ {
+  "repo": "scikit-learn/scikit-learn",
+  "files": 322,
+  "langs": {
+   "python": 322
+  },
+  "changed_share": 0.717391304347826,
+  "commits_per_file": 3.375776397515528,
+  "max_over_mean": 11.849126034958601,
+  "top10_share": 0.5059797608095676,
+  "end_commit": "8a6f766c6dbfa2b443ac1db30581b7129a1fc456"
+ },
+ {
+  "repo": "excalidraw/excalidraw",
+  "files": 387,
+  "langs": {
+   "typescript": 387
+  },
+  "changed_share": 0.6434108527131783,
+  "commits_per_file": 2.834625322997416,
+  "max_over_mean": 32.80856882406564,
+  "top10_share": 0.545123062898815,
+  "end_commit": "e1bb9ff8f8931e783c11d104abb8967ac6605c9a"
+ },
+ {
+  "repo": "tldraw/tldraw",
+  "files": 897,
+  "langs": {
+   "typescript": 897
+  },
+  "changed_share": 0.7513935340022296,
+  "commits_per_file": 3.5551839464882944,
+  "max_over_mean": 30.65945437441204,
+  "top10_share": 0.4857322044528065,
+  "end_commit": "5c56811965bea1d406d637547295e5cf5d043fa9"
+ },
+ {
+  "repo": "checkstyle/checkstyle",
+  "files": 1893,
+  "langs": {
+   "java": 1893
+  },
+  "changed_share": 0.7654516640253566,
+  "commits_per_file": 2.5298468040147912,
+  "max_over_mean": 16.60179578200042,
+  "top10_share": 0.2850281896011693,
+  "end_commit": "11349d03f30ca0452f1f0acc1ca52509b9373895"
+ },
+ {
+  "repo": "questdb/questdb",
+  "files": 2746,
+  "langs": {
+   "java": 2746
+  },
+  "changed_share": 0.9949016751638747,
+  "commits_per_file": 4.270939548434086,
+  "max_over_mean": 25.755457025920872,
+  "top10_share": 0.338506139154161,
+  "end_commit": "12a33d651e51e2682e7a448c8db5168fc72dfad3"
+ },
+ {
+  "repo": "dotnet/BenchmarkDotNet",
+  "files": 607,
+  "langs": {
+   "csharp": 607
+  },
+  "changed_share": 0.9621087314662273,
+  "commits_per_file": 3.6523887973640856,
+  "max_over_mean": 8.487595850248082,
+  "top10_share": 0.2963464140730717,
+  "end_commit": "5995bf68f9ae7864ec12916c7b426b02759d1ad5"
+ },
+ {
+  "repo": "JoshClose/CsvHelper",
+  "files": 217,
+  "langs": {
+   "csharp": 217
+  },
+  "changed_share": 0.0,
+  "commits_per_file": 0.0,
+  "max_over_mean": null,
+  "top10_share": null,
+  "end_commit": "33970e5183383bdac1fbce3b3fbcdf46b318ca52"
+ }
+]

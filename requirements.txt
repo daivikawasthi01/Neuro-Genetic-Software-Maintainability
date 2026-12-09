@@ -1,0 +1,25 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+pandas==2.3.3
+numpy==1.26.4
+scikit-learn==1.9.1
+torch==2.14.0
+scipy==1.17.1
+xgboost==2.1.4
+optuna==3.6.2
+GitPython==3.1.62
+python-dateutil==2.9.0.post0
+radon==6.0.1
+altair==4.2.2
+plotly==5.24.1
+tqdm==4.70.1
+
+# Multi-language parsing. One grammar per supported language; the adapter in
+# src/language_adapters.py maps each grammar's node types onto the shared
+# metric definitions, so a language is added by writing a table rather than
+# integrating another parser.
+tree_sitter>=0.25
+tree_sitter_python
+tree_sitter_java
+tree_sitter_typescript
+tree_sitter_c_sharp

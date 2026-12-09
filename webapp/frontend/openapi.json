@@ -1,0 +1,4769 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "ChangeRadar API",
+  "description": "Predicts which files of a GitHub repository will change most over the next 12 months, trained on that repository's own history (GA + ANN).",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/api/v1/health": {
+   "get": {
+    "tags": [
+     "meta"
+    ],
+    "summary": "Health",
+    "operationId": "health_api_v1_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/features": {
+   "get": {
+    "tags": [
+     "meta"
+    ],
+    "summary": "Features",
+    "operationId": "features_api_v1_features_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/FeatureInfo"
+         },
+         "type": "array",
+         "title": "Response Features Api V1 Features Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/research": {
+   "get": {
+    "tags": [
+     "meta",
+     "research"
+    ],
+    "summary": "Research",
+    "operationId": "research_api_v1_research_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Research"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/preflight": {
+   "post": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Preflight",
+    "operationId": "preflight_api_v1_preflight_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PreflightRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PreflightResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses": {
+   "post": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Create Analysis",
+    "operationId": "create_analysis_api_v1_analyses_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnalysisCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalysisOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "List Analyses",
+    "operationId": "list_analyses_api_v1_analyses_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 500,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "repo",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Repo"
+      }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Ids"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AnalysisListItem"
+         },
+         "title": "Response List Analyses Api V1 Analyses Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/examples": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Examples",
+    "operationId": "examples_api_v1_examples_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ExampleRepo"
+         },
+         "type": "array",
+         "title": "Response Examples Api V1 Examples Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Get Analysis",
+    "operationId": "get_analysis_api_v1_analyses__analysis_id__get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalysisOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/cancel": {
+   "post": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Cancel",
+    "operationId": "cancel_api_v1_analyses__analysis_id__cancel_post",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalysisOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/retry": {
+   "post": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Retry",
+    "description": "Queue a fresh run with the same settings (after a failure or cancel).",
+    "operationId": "retry_api_v1_analyses__analysis_id__retry_post",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalysisOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/events": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Events",
+    "description": "Server-sent events: stage changes, GA generations and log lines, replayed from\n`after` (or the Last-Event-ID header) and then followed until the job ends.",
+    "operationId": "events_api_v1_analyses__analysis_id__events_get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 0,
+       "title": "After"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/log": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Job Log",
+    "description": "Replay of the event log (for clients without SSE).",
+    "operationId": "job_log_api_v1_analyses__analysis_id__log_get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 500,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/files": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Files",
+    "operationId": "files_api_v1_analyses__analysis_id__files_get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 20000,
+       "minimum": 1,
+       "default": 200,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "rank",
+       "title": "Sort"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "type": "string",
+       "default": "asc",
+       "title": "Order"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "name": "band",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Band"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Language"
+      }
+     },
+     {
+      "name": "folder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Folder"
+      }
+     },
+     {
+      "name": "driver",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Driver"
+      }
+     },
+     {
+      "name": "trend",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Trend"
+      }
+     },
+     {
+      "name": "facets",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Facets"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FilePage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/file": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "File Detail Q",
+    "operationId": "file_detail_q_api_v1_analyses__analysis_id__file_get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     },
+     {
+      "name": "path",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Path"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FileDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/files/{path}": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "File Detail",
+    "operationId": "file_detail_api_v1_analyses__analysis_id__files__path__get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     },
+     {
+      "name": "path",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Path"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FileDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/overview": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Overview",
+    "operationId": "overview_api_v1_analyses__analysis_id__overview_get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Overview"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/treemap": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Treemap",
+    "operationId": "treemap_api_v1_analyses__analysis_id__treemap_get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TreeNode"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/model": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Model Card",
+    "operationId": "model_card_api_v1_analyses__analysis_id__model_get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelCard"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/backtest": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Backtest",
+    "operationId": "backtest_api_v1_analyses__analysis_id__backtest_get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Backtest"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/export.csv": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Export Csv",
+    "operationId": "export_csv_api_v1_analyses__analysis_id__export_csv_get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "name": "band",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Band"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Language"
+      }
+     },
+     {
+      "name": "folder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Folder"
+      }
+     },
+     {
+      "name": "driver",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Driver"
+      }
+     },
+     {
+      "name": "trend",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Trend"
+      }
+     },
+     {
+      "name": "paths",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Paths"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/export.json": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Export Json",
+    "operationId": "export_json_api_v1_analyses__analysis_id__export_json_get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/export.pdf": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Export Pdf",
+    "operationId": "export_pdf_api_v1_analyses__analysis_id__export_pdf_get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyses/{analysis_id}/badge.svg": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Badge",
+    "description": "README badge: the share of files holding half of the predicted change.",
+    "operationId": "badge_api_v1_analyses__analysis_id__badge_svg_get",
+    "parameters": [
+     {
+      "name": "analysis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analysis Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/compare": {
+   "get": {
+    "tags": [
+     "analyses"
+    ],
+    "summary": "Compare",
+    "operationId": "compare_api_v1_compare_get",
+    "parameters": [
+     {
+      "name": "a",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "A"
+      }
+     },
+     {
+      "name": "b",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "B"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CompareOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AblationRow": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "language": {
+      "type": "string",
+      "title": "Language"
+     },
+     "r2": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "R2"
+     },
+     "best": {
+      "type": "string",
+      "title": "Best"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "language",
+     "r2",
+     "best"
+    ],
+    "title": "AblationRow"
+   },
+   "AnalysisCreate": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "branch": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Branch"
+     },
+     "window_months": {
+      "type": "integer",
+      "enum": [
+       6,
+       12,
+       24
+      ],
+      "title": "Window Months",
+      "default": 12
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "quick",
+       "full"
+      ],
+      "title": "Mode",
+      "default": "quick"
+     },
+     "ga_population": {
+      "type": "integer",
+      "maximum": 40.0,
+      "minimum": 4.0,
+      "title": "Ga Population",
+      "default": 10
+     },
+     "ga_generations": {
+      "type": "integer",
+      "maximum": 30.0,
+      "minimum": 2.0,
+      "title": "Ga Generations",
+      "default": 8
+     },
+     "seed": {
+      "type": "integer",
+      "maximum": 2147483647.0,
+      "minimum": 0.0,
+      "title": "Seed",
+      "default": 42
+     },
+     "as_of": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Of"
+     },
+     "force": {
+      "type": "boolean",
+      "title": "Force",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "title": "AnalysisCreate"
+   },
+   "AnalysisListItem": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "owner": {
+      "type": "string",
+      "title": "Owner"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "quick",
+       "full"
+      ],
+      "title": "Mode"
+     },
+     "window_months": {
+      "type": "integer",
+      "title": "Window Months"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "queued",
+       "running",
+       "done",
+       "failed",
+       "cancelled"
+      ],
+      "title": "Status"
+     },
+     "progress": {
+      "type": "number",
+      "title": "Progress"
+     },
+     "created_at": {
+      "type": "string",
+      "title": "Created At"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "commit_sha": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commit Sha"
+     },
+     "as_of": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Of"
+     },
+     "is_example": {
+      "type": "boolean",
+      "title": "Is Example"
+     },
+     "trust_grade": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trust Grade"
+     },
+     "n_files": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "N Files"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "url",
+     "owner",
+     "name",
+     "mode",
+     "window_months",
+     "status",
+     "progress",
+     "created_at",
+     "is_example"
+    ],
+    "title": "AnalysisListItem"
+   },
+   "AnalysisOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "owner": {
+      "type": "string",
+      "title": "Owner"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "branch": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Branch"
+     },
+     "commit_sha": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commit Sha"
+     },
+     "as_of": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Of"
+     },
+     "window_months": {
+      "type": "integer",
+      "title": "Window Months"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "quick",
+       "full"
+      ],
+      "title": "Mode"
+     },
+     "settings": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Settings"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "queued",
+       "running",
+       "done",
+       "failed",
+       "cancelled"
+      ],
+      "title": "Status"
+     },
+     "stage": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stage"
+     },
+     "progress": {
+      "type": "number",
+      "title": "Progress"
+     },
+     "stages": {
+      "items": {
+       "$ref": "#/components/schemas/StageInfo"
+      },
+      "type": "array",
+      "title": "Stages"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "error_stage": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error Stage"
+     },
+     "created_at": {
+      "type": "string",
+      "title": "Created At"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started At"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "pipeline_version": {
+      "type": "string",
+      "title": "Pipeline Version"
+     },
+     "is_example": {
+      "type": "boolean",
+      "title": "Is Example"
+     },
+     "has_results": {
+      "type": "boolean",
+      "title": "Has Results"
+     },
+     "queue_position": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Queue Position"
+     },
+     "summary": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Summary"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "cached": {
+      "type": "boolean",
+      "title": "Cached",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "url",
+     "owner",
+     "name",
+     "window_months",
+     "mode",
+     "settings",
+     "status",
+     "progress",
+     "stages",
+     "created_at",
+     "pipeline_version",
+     "is_example",
+     "has_results"
+    ],
+    "title": "AnalysisOut"
+   },
+   "ArmMetrics": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "r2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "R2"
+     },
+     "r2_pooled": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "R2 Pooled"
+     },
+     "spearman": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spearman"
+     },
+     "capture20": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Capture20"
+     },
+     "fold_r2": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Fold R2"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "label",
+     "fold_r2"
+    ],
+    "title": "ArmMetrics"
+   },
+   "Backtest": {
+    "properties": {
+     "available": {
+      "type": "boolean",
+      "title": "Available"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "train_snapshot": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Train Snapshot"
+     },
+     "score_snapshot": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score Snapshot"
+     },
+     "truth_window": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Truth Window"
+     },
+     "n_train_rows": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "N Train Rows"
+     },
+     "n_rows": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "N Rows"
+     },
+     "selected_features": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Selected Features"
+     },
+     "metrics": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BacktestMetrics"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "headline": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Headline"
+     },
+     "scatter": {
+      "items": {
+       "$ref": "#/components/schemas/ScatterPoint"
+      },
+      "type": "array",
+      "title": "Scatter",
+      "default": []
+     },
+     "lift": {
+      "items": {
+       "$ref": "#/components/schemas/LiftPoint"
+      },
+      "type": "array",
+      "title": "Lift",
+      "default": []
+     },
+     "misses": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Misses"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "hyperparams": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hyperparams"
+     }
+    },
+    "type": "object",
+    "required": [
+     "available"
+    ],
+    "title": "Backtest"
+   },
+   "BacktestMetrics": {
+    "properties": {
+     "model": {
+      "$ref": "#/components/schemas/Scores"
+     },
+     "persistence": {
+      "$ref": "#/components/schemas/Scores"
+     },
+     "random_capture20": {
+      "type": "number",
+      "title": "Random Capture20"
+     }
+    },
+    "type": "object",
+    "required": [
+     "model",
+     "persistence",
+     "random_capture20"
+    ],
+    "title": "BacktestMetrics"
+   },
+   "Breakdown": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "predicted": {
+      "type": "number",
+      "title": "Predicted"
+     },
+     "share": {
+      "type": "number",
+      "title": "Share"
+     },
+     "n_files": {
+      "type": "integer",
+      "title": "N Files"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "predicted",
+     "share",
+     "n_files"
+    ],
+    "title": "Breakdown"
+   },
+   "CVResult": {
+    "properties": {
+     "n_folds": {
+      "type": "integer",
+      "title": "N Folds"
+     },
+     "arms": {
+      "items": {
+       "$ref": "#/components/schemas/ArmMetrics"
+      },
+      "type": "array",
+      "title": "Arms"
+     },
+     "protocol": {
+      "type": "string",
+      "title": "Protocol"
+     }
+    },
+    "type": "object",
+    "required": [
+     "n_folds",
+     "arms",
+     "protocol"
+    ],
+    "title": "CVResult"
+   },
+   "CompareOut": {
+    "properties": {
+     "a": {
+      "$ref": "#/components/schemas/CompareSide"
+     },
+     "b": {
+      "$ref": "#/components/schemas/CompareSide"
+     },
+     "same_repo": {
+      "type": "boolean",
+      "title": "Same Repo"
+     },
+     "files": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FileComparison"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "a",
+     "b",
+     "same_repo"
+    ],
+    "title": "CompareOut"
+   },
+   "CompareSide": {
+    "properties": {
+     "analysis": {
+      "$ref": "#/components/schemas/AnalysisOut"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ModelCard"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "backtest": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Backtest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "analysis"
+    ],
+    "title": "CompareSide"
+   },
+   "DroppedFeature": {
+    "properties": {
+     "feature": {
+      "type": "string",
+      "title": "Feature"
+     },
+     "with": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "With"
+     },
+     "r": {
+      "type": "number",
+      "title": "R"
+     }
+    },
+    "type": "object",
+    "required": [
+     "feature",
+     "with",
+     "r"
+    ],
+    "title": "DroppedFeature"
+   },
+   "ExampleRepo": {
+    "properties": {
+     "owner": {
+      "type": "string",
+      "title": "Owner"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "language": {
+      "type": "string",
+      "title": "Language"
+     },
+     "blurb": {
+      "type": "string",
+      "title": "Blurb"
+     },
+     "analysis_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Analysis Id"
+     },
+     "trust_grade": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trust Grade"
+     },
+     "n_files": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "N Files"
+     }
+    },
+    "type": "object",
+    "required": [
+     "owner",
+     "name",
+     "url",
+     "language",
+     "blurb"
+    ],
+    "title": "ExampleRepo"
+   },
+   "Facet": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "count"
+    ],
+    "title": "Facet"
+   },
+   "FeatureInfo": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "A",
+       "B",
+       "C"
+      ],
+      "title": "Category"
+     },
+     "category_name": {
+      "type": "string",
+      "title": "Category Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "label",
+     "category",
+     "category_name",
+     "description"
+    ],
+    "title": "FeatureInfo"
+   },
+   "FileComparison": {
+    "properties": {
+     "n_common": {
+      "type": "integer",
+      "title": "N Common"
+     },
+     "rank_correlation": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rank Correlation"
+     },
+     "moved_up": {
+      "items": {
+       "$ref": "#/components/schemas/RankMove"
+      },
+      "type": "array",
+      "title": "Moved Up"
+     },
+     "moved_down": {
+      "items": {
+       "$ref": "#/components/schemas/RankMove"
+      },
+      "type": "array",
+      "title": "Moved Down"
+     },
+     "new_hotspots": {
+      "items": {
+       "$ref": "#/components/schemas/RankMove"
+      },
+      "type": "array",
+      "title": "New Hotspots"
+     },
+     "resolved": {
+      "items": {
+       "$ref": "#/components/schemas/RankMove"
+      },
+      "type": "array",
+      "title": "Resolved"
+     }
+    },
+    "type": "object",
+    "required": [
+     "n_common",
+     "moved_up",
+     "moved_down",
+     "new_hotspots",
+     "resolved"
+    ],
+    "title": "FileComparison"
+   },
+   "FileDetail": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "folder": {
+      "type": "string",
+      "title": "Folder"
+     },
+     "language": {
+      "type": "string",
+      "title": "Language"
+     },
+     "loc": {
+      "type": "number",
+      "title": "Loc"
+     },
+     "predicted": {
+      "type": "number",
+      "title": "Predicted"
+     },
+     "rank": {
+      "type": "integer",
+      "title": "Rank"
+     },
+     "percentile": {
+      "type": "number",
+      "title": "Percentile"
+     },
+     "top_pct": {
+      "type": "number",
+      "title": "Top Pct"
+     },
+     "band": {
+      "type": "string",
+      "enum": [
+       "critical",
+       "high",
+       "moderate",
+       "low"
+      ],
+      "title": "Band"
+     },
+     "actual_last_year": {
+      "type": "number",
+      "title": "Actual Last Year"
+     },
+     "trend": {
+      "type": "string",
+      "enum": [
+       "up",
+       "down",
+       "flat"
+      ],
+      "title": "Trend"
+     },
+     "driver": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driver"
+     },
+     "driver_label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driver Label"
+     },
+     "driver_effect": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driver Effect"
+     },
+     "github_url": {
+      "type": "string",
+      "title": "Github Url"
+     },
+     "authors_12m": {
+      "type": "integer",
+      "title": "Authors 12M"
+     },
+     "shap": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ShapOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "metrics": {
+      "items": {
+       "$ref": "#/components/schemas/MetricRow"
+      },
+      "type": "array",
+      "title": "Metrics"
+     },
+     "history": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "History"
+     },
+     "history_months": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "History Months"
+     },
+     "similar": {
+      "items": {
+       "$ref": "#/components/schemas/SimilarFile"
+      },
+      "type": "array",
+      "title": "Similar"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path",
+     "folder",
+     "language",
+     "loc",
+     "predicted",
+     "rank",
+     "percentile",
+     "top_pct",
+     "band",
+     "actual_last_year",
+     "trend",
+     "github_url",
+     "authors_12m",
+     "metrics",
+     "history",
+     "history_months",
+     "similar"
+    ],
+    "title": "FileDetail"
+   },
+   "FileFacets": {
+    "properties": {
+     "bands": {
+      "items": {
+       "$ref": "#/components/schemas/Facet"
+      },
+      "type": "array",
+      "title": "Bands"
+     },
+     "languages": {
+      "items": {
+       "$ref": "#/components/schemas/Facet"
+      },
+      "type": "array",
+      "title": "Languages"
+     },
+     "folders": {
+      "items": {
+       "$ref": "#/components/schemas/Facet"
+      },
+      "type": "array",
+      "title": "Folders"
+     },
+     "drivers": {
+      "items": {
+       "$ref": "#/components/schemas/Facet"
+      },
+      "type": "array",
+      "title": "Drivers"
+     }
+    },
+    "type": "object",
+    "required": [
+     "bands",
+     "languages",
+     "folders",
+     "drivers"
+    ],
+    "title": "FileFacets"
+   },
+   "FilePage": {
+    "properties": {
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "total_all": {
+      "type": "integer",
+      "title": "Total All"
+     },
+     "offset": {
+      "type": "integer",
+      "title": "Offset"
+     },
+     "limit": {
+      "type": "integer",
+      "title": "Limit"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/FileRow"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "facets": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FileFacets"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "total",
+     "total_all",
+     "offset",
+     "limit",
+     "items"
+    ],
+    "title": "FilePage"
+   },
+   "FileRow": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "folder": {
+      "type": "string",
+      "title": "Folder"
+     },
+     "language": {
+      "type": "string",
+      "title": "Language"
+     },
+     "loc": {
+      "type": "number",
+      "title": "Loc"
+     },
+     "predicted": {
+      "type": "number",
+      "title": "Predicted"
+     },
+     "rank": {
+      "type": "integer",
+      "title": "Rank"
+     },
+     "percentile": {
+      "type": "number",
+      "title": "Percentile"
+     },
+     "top_pct": {
+      "type": "number",
+      "title": "Top Pct"
+     },
+     "band": {
+      "type": "string",
+      "enum": [
+       "critical",
+       "high",
+       "moderate",
+       "low"
+      ],
+      "title": "Band"
+     },
+     "actual_last_year": {
+      "type": "number",
+      "title": "Actual Last Year"
+     },
+     "trend": {
+      "type": "string",
+      "enum": [
+       "up",
+       "down",
+       "flat"
+      ],
+      "title": "Trend"
+     },
+     "driver": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driver"
+     },
+     "driver_label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driver Label"
+     },
+     "driver_effect": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driver Effect"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path",
+     "folder",
+     "language",
+     "loc",
+     "predicted",
+     "rank",
+     "percentile",
+     "top_pct",
+     "band",
+     "actual_last_year",
+     "trend"
+    ],
+    "title": "FileRow"
+   },
+   "GAGeneration": {
+    "properties": {
+     "generation": {
+      "type": "integer",
+      "title": "Generation"
+     },
+     "best_mse": {
+      "type": "number",
+      "title": "Best Mse"
+     },
+     "best_fitness": {
+      "type": "number",
+      "title": "Best Fitness"
+     },
+     "n_features": {
+      "type": "integer",
+      "title": "N Features"
+     },
+     "mutation_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mutation Rate"
+     },
+     "cv_r2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cv R2"
+     }
+    },
+    "type": "object",
+    "required": [
+     "generation",
+     "best_mse",
+     "best_fitness",
+     "n_features"
+    ],
+    "title": "GAGeneration"
+   },
+   "GASummary": {
+    "properties": {
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/GAGeneration"
+      },
+      "type": "array",
+      "title": "History"
+     },
+     "best_fitness": {
+      "type": "number",
+      "title": "Best Fitness"
+     },
+     "best_mse": {
+      "type": "number",
+      "title": "Best Mse"
+     },
+     "search_mse": {
+      "type": "number",
+      "title": "Search Mse"
+     },
+     "reference_mse": {
+      "type": "number",
+      "title": "Reference Mse"
+     },
+     "playoff_cv_r2": {
+      "type": "number",
+      "title": "Playoff Cv R2"
+     },
+     "search_argmax_changed": {
+      "type": "boolean",
+      "title": "Search Argmax Changed"
+     },
+     "evaluations": {
+      "type": "integer",
+      "title": "Evaluations"
+     },
+     "screened": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Screened"
+     },
+     "settings": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Settings"
+     }
+    },
+    "type": "object",
+    "required": [
+     "history",
+     "best_fitness",
+     "best_mse",
+     "search_mse",
+     "reference_mse",
+     "playoff_cv_r2",
+     "search_argmax_changed",
+     "evaluations",
+     "screened",
+     "settings"
+    ],
+    "title": "GASummary"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Health": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "pipeline_version": {
+      "type": "string",
+      "title": "Pipeline Version"
+     },
+     "queued": {
+      "type": "integer",
+      "title": "Queued"
+     },
+     "running": {
+      "type": "integer",
+      "title": "Running"
+     },
+     "embedded_worker": {
+      "type": "boolean",
+      "title": "Embedded Worker"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "version",
+     "pipeline_version",
+     "queued",
+     "running",
+     "embedded_worker"
+    ],
+    "title": "Health"
+   },
+   "Heatmap": {
+    "properties": {
+     "features": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Features"
+     },
+     "labels": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Labels"
+     },
+     "categories": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Categories"
+     },
+     "repos": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Repos"
+     },
+     "matrix": {
+      "items": {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      "type": "array",
+      "title": "Matrix"
+     },
+     "frequency": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Frequency"
+     }
+    },
+    "type": "object",
+    "required": [
+     "features",
+     "labels",
+     "categories",
+     "repos",
+     "matrix",
+     "frequency"
+    ],
+    "title": "Heatmap"
+   },
+   "HistBin": {
+    "properties": {
+     "lo": {
+      "type": "number",
+      "title": "Lo"
+     },
+     "hi": {
+      "type": "number",
+      "title": "Hi"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lo",
+     "hi",
+     "count"
+    ],
+    "title": "HistBin"
+   },
+   "Importance": {
+    "properties": {
+     "feature": {
+      "type": "string",
+      "title": "Feature"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "A",
+       "B",
+       "C"
+      ],
+      "title": "Category"
+     },
+     "mean_abs_phi": {
+      "type": "number",
+      "title": "Mean Abs Phi"
+     },
+     "share": {
+      "type": "number",
+      "title": "Share"
+     }
+    },
+    "type": "object",
+    "required": [
+     "feature",
+     "label",
+     "category",
+     "mean_abs_phi",
+     "share"
+    ],
+    "title": "Importance"
+   },
+   "Insight": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "text"
+    ],
+    "title": "Insight"
+   },
+   "LiftPoint": {
+    "properties": {
+     "x": {
+      "type": "number",
+      "title": "X"
+     },
+     "random": {
+      "type": "number",
+      "title": "Random"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "persistence": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Persistence"
+     },
+     "perfect": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Perfect"
+     }
+    },
+    "type": "object",
+    "required": [
+     "x",
+     "random"
+    ],
+    "title": "LiftPoint"
+   },
+   "MetricRow": {
+    "properties": {
+     "feature": {
+      "type": "string",
+      "title": "Feature"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "A",
+       "B",
+       "C"
+      ],
+      "title": "Category"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "value": {
+      "type": "number",
+      "title": "Value"
+     },
+     "median": {
+      "type": "number",
+      "title": "Median"
+     },
+     "p10": {
+      "type": "number",
+      "title": "P10"
+     },
+     "p90": {
+      "type": "number",
+      "title": "P90"
+     },
+     "min": {
+      "type": "number",
+      "title": "Min"
+     },
+     "max": {
+      "type": "number",
+      "title": "Max"
+     },
+     "percentile": {
+      "type": "number",
+      "title": "Percentile"
+     },
+     "selected": {
+      "type": "boolean",
+      "title": "Selected"
+     }
+    },
+    "type": "object",
+    "required": [
+     "feature",
+     "label",
+     "category",
+     "description",
+     "value",
+     "median",
+     "p10",
+     "p90",
+     "min",
+     "max",
+     "percentile",
+     "selected"
+    ],
+    "title": "MetricRow"
+   },
+   "Miss": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "actual": {
+      "type": "number",
+      "title": "Actual"
+     },
+     "predicted": {
+      "type": "number",
+      "title": "Predicted"
+     },
+     "last_year": {
+      "type": "number",
+      "title": "Last Year"
+     },
+     "driver": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driver"
+     },
+     "driver_effect": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driver Effect"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path",
+     "actual",
+     "predicted",
+     "last_year"
+    ],
+    "title": "Miss"
+   },
+   "Misses": {
+    "properties": {
+     "under": {
+      "items": {
+       "$ref": "#/components/schemas/Miss"
+      },
+      "type": "array",
+      "title": "Under"
+     },
+     "over": {
+      "items": {
+       "$ref": "#/components/schemas/Miss"
+      },
+      "type": "array",
+      "title": "Over"
+     }
+    },
+    "type": "object",
+    "required": [
+     "under",
+     "over"
+    ],
+    "title": "Misses"
+   },
+   "ModelCard": {
+    "properties": {
+     "features": {
+      "items": {
+       "$ref": "#/components/schemas/ModelFeature"
+      },
+      "type": "array",
+      "title": "Features"
+     },
+     "selected_features": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Selected Features"
+     },
+     "n_selected": {
+      "type": "integer",
+      "title": "N Selected"
+     },
+     "n_available": {
+      "type": "integer",
+      "title": "N Available"
+     },
+     "dropped_correlated": {
+      "items": {
+       "$ref": "#/components/schemas/DroppedFeature"
+      },
+      "type": "array",
+      "title": "Dropped Correlated"
+     },
+     "ga": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GASummary"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "hyperparams": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Hyperparams"
+     },
+     "hyperparams_all": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hyperparams All"
+     },
+     "hyperparams_source": {
+      "type": "string",
+      "enum": [
+       "defaults",
+       "optuna"
+      ],
+      "title": "Hyperparams Source"
+     },
+     "cv": {
+      "$ref": "#/components/schemas/CVResult"
+     },
+     "importance": {
+      "items": {
+       "$ref": "#/components/schemas/Importance"
+      },
+      "type": "array",
+      "title": "Importance"
+     },
+     "shap": {
+      "$ref": "#/components/schemas/ShapMeta"
+     },
+     "training": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Training"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Limitations"
+     },
+     "trust": {
+      "$ref": "#/components/schemas/Trust"
+     }
+    },
+    "type": "object",
+    "required": [
+     "features",
+     "selected_features",
+     "n_selected",
+     "n_available",
+     "dropped_correlated",
+     "hyperparams",
+     "hyperparams_source",
+     "cv",
+     "importance",
+     "shap",
+     "training",
+     "limitations",
+     "trust"
+    ],
+    "title": "ModelCard"
+   },
+   "ModelFeature": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "A",
+       "B",
+       "C"
+      ],
+      "title": "Category"
+     },
+     "category_name": {
+      "type": "string",
+      "title": "Category Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "selected": {
+      "type": "boolean",
+      "title": "Selected"
+     },
+     "available": {
+      "type": "boolean",
+      "title": "Available"
+     },
+     "screened": {
+      "type": "boolean",
+      "title": "Screened"
+     },
+     "screen_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Screen Score"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "label",
+     "category",
+     "category_name",
+     "description",
+     "selected",
+     "available",
+     "screened"
+    ],
+    "title": "ModelFeature"
+   },
+   "Overview": {
+    "properties": {
+     "summary": {
+      "$ref": "#/components/schemas/Summary"
+     },
+     "top_files": {
+      "items": {
+       "$ref": "#/components/schemas/FileRow"
+      },
+      "type": "array",
+      "title": "Top Files"
+     },
+     "distribution": {
+      "items": {
+       "$ref": "#/components/schemas/HistBin"
+      },
+      "type": "array",
+      "title": "Distribution"
+     },
+     "by_folder": {
+      "items": {
+       "$ref": "#/components/schemas/Breakdown"
+      },
+      "type": "array",
+      "title": "By Folder"
+     },
+     "by_language": {
+      "items": {
+       "$ref": "#/components/schemas/Breakdown"
+      },
+      "type": "array",
+      "title": "By Language"
+     },
+     "band_counts": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Band Counts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "summary",
+     "top_files",
+     "distribution",
+     "by_folder",
+     "by_language",
+     "band_counts"
+    ],
+    "title": "Overview"
+   },
+   "PreflightRequest": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "branch": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Branch"
+     },
+     "window_months": {
+      "type": "integer",
+      "enum": [
+       6,
+       12,
+       24
+      ],
+      "title": "Window Months",
+      "default": 12
+     }
+    },
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "title": "PreflightRequest"
+   },
+   "PreflightResponse": {
+    "properties": {
+     "ok": {
+      "type": "boolean",
+      "title": "Ok"
+     },
+     "owner": {
+      "type": "string",
+      "title": "Owner"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "stars": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stars"
+     },
+     "default_branch": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Branch"
+     },
+     "branch": {
+      "type": "string",
+      "title": "Branch"
+     },
+     "head_sha": {
+      "type": "string",
+      "title": "Head Sha"
+     },
+     "head_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Head Date"
+     },
+     "size_mb": {
+      "type": "number",
+      "title": "Size Mb"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     },
+     "languages": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Languages"
+     },
+     "supported_share": {
+      "type": "number",
+      "title": "Supported Share"
+     },
+     "estimated_files": {
+      "type": "integer",
+      "title": "Estimated Files"
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created At"
+     },
+     "age_months": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age Months"
+     },
+     "window_months": {
+      "type": "integer",
+      "title": "Window Months",
+      "default": 12
+     },
+     "backtest_possible": {
+      "type": "boolean",
+      "title": "Backtest Possible"
+     },
+     "errors": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Errors"
+     },
+     "warnings": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Warnings"
+     },
+     "estimate_seconds": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Estimate Seconds"
+     },
+     "cached_analysis_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cached Analysis Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ok",
+     "owner",
+     "name",
+     "url",
+     "branch",
+     "head_sha",
+     "size_mb",
+     "languages",
+     "supported_share",
+     "estimated_files",
+     "backtest_possible",
+     "errors",
+     "warnings",
+     "estimate_seconds"
+    ],
+    "title": "PreflightResponse"
+   },
+   "RankMove": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "band_a": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "critical",
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Band A"
+     },
+     "band_b": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "critical",
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Band B"
+     },
+     "percentile_a": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Percentile A"
+     },
+     "percentile_b": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Percentile B"
+     },
+     "predicted_a": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Predicted A"
+     },
+     "predicted_b": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Predicted B"
+     },
+     "delta": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delta"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path"
+    ],
+    "title": "RankMove"
+   },
+   "Research": {
+    "properties": {
+     "arms": {
+      "items": {
+       "$ref": "#/components/schemas/ResearchArm"
+      },
+      "type": "array",
+      "title": "Arms"
+     },
+     "repos": {
+      "items": {
+       "$ref": "#/components/schemas/ResearchRepo"
+      },
+      "type": "array",
+      "title": "Repos"
+     },
+     "mean_r2": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Mean R2"
+     },
+     "median_r2": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Median R2"
+     },
+     "mean_spearman": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Mean Spearman"
+     },
+     "mean_capture20": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Mean Capture20"
+     },
+     "wins": {
+      "items": {
+       "$ref": "#/components/schemas/WinCount"
+      },
+      "type": "array",
+      "title": "Wins"
+     },
+     "best_counts": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Best Counts"
+     },
+     "mean_ga_k": {
+      "type": "number",
+      "title": "Mean Ga K"
+     },
+     "mean_features_available": {
+      "type": "number",
+      "title": "Mean Features Available"
+     },
+     "ablation_arms": {
+      "items": {
+       "$ref": "#/components/schemas/ResearchArm"
+      },
+      "type": "array",
+      "title": "Ablation Arms"
+     },
+     "ablation": {
+      "items": {
+       "$ref": "#/components/schemas/AblationRow"
+      },
+      "type": "array",
+      "title": "Ablation"
+     },
+     "ablation_mean": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Ablation Mean"
+     },
+     "ablation_best_counts": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Ablation Best Counts"
+     },
+     "sensitivity_settings": {
+      "items": {
+       "$ref": "#/components/schemas/ResearchArm"
+      },
+      "type": "array",
+      "title": "Sensitivity Settings"
+     },
+     "sensitivity": {
+      "items": {
+       "$ref": "#/components/schemas/SensitivityRow"
+      },
+      "type": "array",
+      "title": "Sensitivity"
+     },
+     "sensitivity_mean": {
+      "additionalProperties": {
+       "additionalProperties": {
+        "type": "number"
+       },
+       "type": "object"
+      },
+      "type": "object",
+      "title": "Sensitivity Mean"
+     },
+     "heatmap": {
+      "$ref": "#/components/schemas/Heatmap"
+     },
+     "protocol": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Protocol"
+     },
+     "missing": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Missing"
+     }
+    },
+    "type": "object",
+    "required": [
+     "arms",
+     "repos",
+     "mean_r2",
+     "median_r2",
+     "mean_spearman",
+     "mean_capture20",
+     "wins",
+     "best_counts",
+     "mean_ga_k",
+     "mean_features_available",
+     "ablation_arms",
+     "ablation",
+     "ablation_mean",
+     "ablation_best_counts",
+     "sensitivity_settings",
+     "sensitivity",
+     "sensitivity_mean",
+     "heatmap",
+     "protocol",
+     "missing"
+    ],
+    "title": "Research"
+   },
+   "ResearchArm": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "label",
+     "description"
+    ],
+    "title": "ResearchArm"
+   },
+   "ResearchRepo": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "language": {
+      "type": "string",
+      "title": "Language"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "n_rows": {
+      "type": "integer",
+      "title": "N Rows"
+     },
+     "n_features": {
+      "type": "integer",
+      "title": "N Features"
+     },
+     "r2": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "R2"
+     },
+     "spearman": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Spearman"
+     },
+     "capture20": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Capture20"
+     },
+     "winner": {
+      "type": "string",
+      "title": "Winner"
+     },
+     "ga_wins": {
+      "type": "boolean",
+      "title": "Ga Wins"
+     },
+     "ga_features": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Ga Features"
+     },
+     "ga_k": {
+      "type": "number",
+      "title": "Ga K"
+     },
+     "screened": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Screened"
+     },
+     "fold_r2": {
+      "additionalProperties": {
+       "items": {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "array"
+      },
+      "type": "object",
+      "title": "Fold R2"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "language",
+     "url",
+     "n_rows",
+     "n_features",
+     "r2",
+     "spearman",
+     "capture20",
+     "winner",
+     "ga_wins",
+     "ga_features",
+     "ga_k",
+     "screened",
+     "fold_r2"
+    ],
+    "title": "ResearchRepo"
+   },
+   "ScatterPoint": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "actual": {
+      "type": "number",
+      "title": "Actual"
+     },
+     "predicted": {
+      "type": "number",
+      "title": "Predicted"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path",
+     "actual",
+     "predicted"
+    ],
+    "title": "ScatterPoint"
+   },
+   "Scores": {
+    "properties": {
+     "r2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "R2"
+     },
+     "spearman": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spearman"
+     },
+     "capture20": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Capture20"
+     }
+    },
+    "type": "object",
+    "title": "Scores"
+   },
+   "SensitivityRow": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "language": {
+      "type": "string",
+      "title": "Language"
+     },
+     "settings": {
+      "additionalProperties": {
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "object"
+      },
+      "type": "object",
+      "title": "Settings"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "language",
+     "settings"
+    ],
+    "title": "SensitivityRow"
+   },
+   "ShapItem": {
+    "properties": {
+     "feature": {
+      "type": "string",
+      "title": "Feature"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "A",
+       "B",
+       "C"
+      ],
+      "title": "Category"
+     },
+     "value": {
+      "type": "number",
+      "title": "Value"
+     },
+     "baseline_value": {
+      "type": "number",
+      "title": "Baseline Value"
+     },
+     "phi": {
+      "type": "number",
+      "title": "Phi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "feature",
+     "label",
+     "category",
+     "value",
+     "baseline_value",
+     "phi"
+    ],
+    "title": "ShapItem"
+   },
+   "ShapMeta": {
+    "properties": {
+     "method": {
+      "type": "string",
+      "enum": [
+       "exact",
+       "sampled"
+      ],
+      "title": "Method"
+     },
+     "permutations": {
+      "type": "integer",
+      "title": "Permutations"
+     },
+     "baseline": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Baseline"
+     },
+     "baseline_prediction": {
+      "type": "number",
+      "title": "Baseline Prediction"
+     }
+    },
+    "type": "object",
+    "required": [
+     "method",
+     "permutations",
+     "baseline",
+     "baseline_prediction"
+    ],
+    "title": "ShapMeta"
+   },
+   "ShapOut": {
+    "properties": {
+     "base": {
+      "type": "number",
+      "title": "Base"
+     },
+     "prediction": {
+      "type": "number",
+      "title": "Prediction"
+     },
+     "method": {
+      "type": "string",
+      "enum": [
+       "exact",
+       "sampled"
+      ],
+      "title": "Method"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ShapItem"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "base",
+     "prediction",
+     "method",
+     "items"
+    ],
+    "title": "ShapOut"
+   },
+   "SimilarFile": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "distance": {
+      "type": "number",
+      "title": "Distance"
+     },
+     "predicted": {
+      "type": "number",
+      "title": "Predicted"
+     },
+     "band": {
+      "type": "string",
+      "enum": [
+       "critical",
+       "high",
+       "moderate",
+       "low"
+      ],
+      "title": "Band"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path",
+     "distance",
+     "predicted",
+     "band"
+    ],
+    "title": "SimilarFile"
+   },
+   "StageInfo": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "running",
+       "done",
+       "skipped",
+       "failed"
+      ],
+      "title": "Status"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     },
+     "seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seconds"
+     },
+     "started": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "label",
+     "status"
+    ],
+    "title": "StageInfo"
+   },
+   "Summary": {
+    "properties": {
+     "n_files": {
+      "type": "integer",
+      "title": "N Files"
+     },
+     "n_listed": {
+      "type": "integer",
+      "title": "N Listed"
+     },
+     "n_train_rows": {
+      "type": "integer",
+      "title": "N Train Rows"
+     },
+     "n_backtest_rows": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "N Backtest Rows"
+     },
+     "top20_share": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Top20 Share"
+     },
+     "predicted_total": {
+      "type": "number",
+      "title": "Predicted Total"
+     },
+     "riskiest_folder": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Riskiest Folder"
+     },
+     "riskiest_folder_share": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Riskiest Folder Share"
+     },
+     "trust": {
+      "$ref": "#/components/schemas/Trust"
+     },
+     "selected_features": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Selected Features"
+     },
+     "n_selected": {
+      "type": "integer",
+      "title": "N Selected"
+     },
+     "n_available": {
+      "type": "integer",
+      "title": "N Available"
+     },
+     "languages": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Languages"
+     },
+     "dates": {
+      "$ref": "#/components/schemas/SummaryDates"
+     },
+     "backtest_available": {
+      "type": "boolean",
+      "title": "Backtest Available"
+     },
+     "insights": {
+      "items": {
+       "$ref": "#/components/schemas/Insight"
+      },
+      "type": "array",
+      "title": "Insights"
+     }
+    },
+    "type": "object",
+    "required": [
+     "n_files",
+     "n_listed",
+     "n_train_rows",
+     "predicted_total",
+     "trust",
+     "selected_features",
+     "n_selected",
+     "n_available",
+     "languages",
+     "dates",
+     "backtest_available",
+     "insights"
+    ],
+    "title": "Summary"
+   },
+   "SummaryDates": {
+    "properties": {
+     "today": {
+      "type": "string",
+      "title": "Today"
+     },
+     "train_snapshot": {
+      "type": "string",
+      "title": "Train Snapshot"
+     },
+     "backtest_snapshot": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Backtest Snapshot"
+     }
+    },
+    "type": "object",
+    "required": [
+     "today",
+     "train_snapshot"
+    ],
+    "title": "SummaryDates"
+   },
+   "TreeNode": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "value": {
+      "type": "number",
+      "title": "Value"
+     },
+     "predicted": {
+      "type": "number",
+      "title": "Predicted"
+     },
+     "percentile": {
+      "type": "number",
+      "title": "Percentile"
+     },
+     "actual": {
+      "type": "number",
+      "title": "Actual"
+     },
+     "actual_percentile": {
+      "type": "number",
+      "title": "Actual Percentile"
+     },
+     "delta": {
+      "type": "number",
+      "title": "Delta"
+     },
+     "band": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "critical",
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Band"
+     },
+     "driver": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driver"
+     },
+     "n_files": {
+      "type": "integer",
+      "title": "N Files"
+     },
+     "children": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/TreeNode"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Children"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "path",
+     "value",
+     "predicted",
+     "percentile",
+     "actual",
+     "actual_percentile",
+     "delta",
+     "n_files"
+    ],
+    "title": "TreeNode"
+   },
+   "Trust": {
+    "properties": {
+     "grade": {
+      "type": "string",
+      "enum": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "title": "Grade"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "backtest",
+       "cv"
+      ],
+      "title": "Source"
+     },
+     "spearman": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spearman"
+     },
+     "capture20": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Capture20"
+     },
+     "r2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "R2"
+     },
+     "persistence_capture20": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Persistence Capture20"
+     },
+     "persistence_spearman": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Persistence Spearman"
+     },
+     "lift_vs_persistence": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lift Vs Persistence"
+     },
+     "explanation": {
+      "type": "string",
+      "title": "Explanation"
+     }
+    },
+    "type": "object",
+    "required": [
+     "grade",
+     "label",
+     "source",
+     "explanation"
+    ],
+    "title": "Trust"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "WinCount": {
+    "properties": {
+     "arm": {
+      "type": "string",
+      "title": "Arm"
+     },
+     "ga_wins": {
+      "type": "integer",
+      "title": "Ga Wins"
+     },
+     "ga_losses": {
+      "type": "integer",
+      "title": "Ga Losses"
+     },
+     "ties": {
+      "type": "integer",
+      "title": "Ties"
+     },
+     "mean_diff": {
+      "type": "number",
+      "title": "Mean Diff"
+     }
+    },
+    "type": "object",
+    "required": [
+     "arm",
+     "ga_wins",
+     "ga_losses",
+     "ties",
+     "mean_diff"
+    ],
+    "title": "WinCount"
+   }
+  }
+ }
+}
