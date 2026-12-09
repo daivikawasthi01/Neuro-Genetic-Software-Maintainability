@@ -18,8 +18,10 @@ Changes from cloud version:
 import json
 import os
 import random
+import numpy as np
 import pandas as pd
-from src.ann_model import train_and_evaluate_ann
+from src.ann_model import train_and_evaluate_ann, feature_columns
+from src.reproducibility import DEFAULT_BASE_SEED, make_metadata, seed_everything
 
 
 class FeatureSelectionGA:
@@ -37,6 +39,8 @@ class FeatureSelectionGA:
         checkpoint_path: str     = "data/results/ga_checkpoint.json",
         n_epochs: int            = 100,   # ANN epochs per fitness evaluation
         use_kfold: bool          = True,  # k-fold for reliable MSE during evolution
+        base_seed: int            = DEFAULT_BASE_SEED,
+        results_path: str         = "data/results/ga_results.json",
     ):
         self.csv_file          = csv_file
         self.population_size   = population_size
@@ -50,10 +54,33 @@ class FeatureSelectionGA:
         self.checkpoint_path   = checkpoint_path
         self.n_epochs          = n_epochs
         self.use_kfold         = use_kfold
+        self.base_seed         = base_seed
+        self.results_path      = results_path
 
         df = pd.read_csv(csv_file)
-        self.num_features  = len(df.columns) - 2
-        self.feature_names = df.columns[1:-1].tolist()
+        feature_cols = feature_columns(df)
+        self.num_features  = len(feature_cols)
+
+        # Reference error for the accuracy term: the mean squared error of
+        # predicting the target's mean for every file. Dividing by it makes the
+        # term read as "times better than trivial", which is comparable across
+        # repositories. Scoring the error directly made the term depend on the
+        # target's units, so on a repository whose files attract many commits
+        # the errors are large, 1/MSE collapses towards zero, and the parsimony
+        # term decides the search on its own -- the selection then reflects how
+        # busy the repository is rather than which features carry information.
+        # Computed on the raw target: train_and_evaluate_ann reports its error
+        # in the target's own units, having undone any log transform applied
+        # during training, so a reference taken on the log scale would not be
+        # comparable with it.
+        from src.target import resolve as _resolve_target
+        target = df[_resolve_target(df)].values.astype(float)
+        # multi-snapshot CSV: validation scores age-0 rows only, so the
+        # reference is their variance
+        if "snapshot_age" in df.columns:
+            target = target[df["snapshot_age"].values == 0]
+        self.reference_mse = float(np.var(target)) or 1.0
+        self.feature_names = feature_cols
 
         self.evaluation_cache: dict = {}
         self.history: list          = []
@@ -170,7 +197,7 @@ class FeatureSelectionGA:
             log_transform = self.log_transform,
         )
         n_selected = sum(chromosome)
-        fitness = (self.alpha * (1.0 / (mse + 1e-6))
+        fitness = (self.alpha * (self.reference_mse / (mse + 1e-6))
                    + self.beta * (1.0 - n_selected / self.num_features))
         self.evaluation_cache[cache_key] = (fitness, mse)
         return fitness, mse
@@ -207,8 +234,10 @@ class FeatureSelectionGA:
         print(f" Mutation   : {self.mutation_rate:.2f} → {self.min_mutation_rate:.2f} (adaptive)")
         print(f" Alpha: {self.alpha}  Beta: {self.beta}  Stagnation: {self.stagnation_limit}")
         print(f" ANN epochs : {self.n_epochs} | K-fold: {self.use_kfold}")
+        print(f" Base seed  : {self.base_seed}")
         print("=" * 60 + "\n")
 
+        seed_everything(self.base_seed)
         self.history      = []
         population        = [self.generate_random_chromosome()
                              for _ in range(self.population_size)]
@@ -232,10 +261,31 @@ class FeatureSelectionGA:
             print(f"--- Generation {gen+1}/{self.generations} "
                   f"(mutation rate: {current_rate:.3f}) ---")
 
+            # Chromosomes within a generation are independent, so the ones that
+            # are not already memoised are scored concurrently. Ranking still
+            # happens on the full population afterwards, so selection pressure
+            # and the recorded history are unchanged.
+            split_seed = self.base_seed + gen
+            pending = [c for c in dict.fromkeys(population)
+                       if (c, split_seed) not in self.evaluation_cache]
+            if pending:
+                from src.parallel import evaluate_masks
+                mses = evaluate_masks(
+                    self.csv_file, pending,
+                    epochs=self.n_epochs, batch_size=32,
+                    use_kfold=self.use_kfold, split_seed=split_seed,
+                    log_transform=self.log_transform,
+                )
+                for chrom, mse in zip(pending, mses):
+                    n_selected = sum(chrom)
+                    fitness = (self.alpha * (self.reference_mse / (mse + 1e-6))
+                               + self.beta * (1.0 - n_selected / self.num_features))
+                    self.evaluation_cache[(chrom, split_seed)] = (fitness, mse)
+
             scored = []
             for i, chrom in enumerate(population):
-                cached       = (chrom, gen) in self.evaluation_cache
-                fitness, mse = self.calculate_fitness(chrom, split_seed=gen)
+                cached       = (chrom, split_seed) in self.evaluation_cache
+                fitness, mse = self.calculate_fitness(chrom, split_seed=split_seed)
                 scored.append((chrom, fitness, mse))
                 label = "(cached)" if cached else ""
                 print(f"  [{i+1:02d}] feats: {sum(chrom):02d}/{self.num_features}"
@@ -283,7 +333,7 @@ class FeatureSelectionGA:
                     'complete':      False,
                 }
                 try:
-                    with open("data/results/ga_results.json", 'w') as _f:
+                    with open(self.results_path, 'w') as _f:
                         import json as _json
                         _json.dump(_interim, _f, indent=2)
                 except Exception:
@@ -333,6 +383,17 @@ class FeatureSelectionGA:
             'history':       self.history,
             'cache_size':    len(self.evaluation_cache),
             'complete':      True,
+            'base_seed':     self.base_seed,
+            'metadata':      make_metadata({
+                'dataset': self.csv_file,
+                'population_size': self.population_size,
+                'generations': self.generations,
+                'alpha': self.alpha,
+                'beta': self.beta,
+                'base_seed': self.base_seed,
+                'use_kfold': self.use_kfold,
+                'n_epochs': self.n_epochs,
+            }),
         }
         return result
 

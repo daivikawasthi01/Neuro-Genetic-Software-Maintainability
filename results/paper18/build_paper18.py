@@ -1,0 +1,350 @@
+"""Every number the paper draft uses, for the 18 repositories, from the stored result files.
+
+    python -I results/paper18/build_paper18.py          (run from the repo root)
+
+Inputs (no training, no network):
+  results/lab_v21/*12mOF_s42_lab.json   round 11: RQ1 / RQ3 (non-nested, 19 features)
+  results/lab_v22/*12mOF_{abl,b010,b100,p20}_s42_lab.json   round 12: RQ2 / RQ4
+  results/lab_v20/*12mO_s42_lab.json    round 10: same arms, nested selection (protocol note)
+  results/lab_v9/*_lab.json             all_legacy arm: size of the old test-fold stopping leak
+  results/lab_v18/screen_*.json, C:/Users/Dell/kgl/gen_nb17.py   repo URLs and pinned commits
+
+Outputs: results/paper18/summary.md and CSV tables next to it.
+
+Note on p-values: the 18 are a subset of the 27 evaluated repositories. p-values computed
+on them are printed for reference only; whether they can be reported depends on how the
+repository selection is described in the paper.
+"""
+import glob
+import json
+import os
+import re
+import sys
+from collections import Counter
+
+import numpy as np
+from scipy.stats import friedmanchisquare, wilcoxon
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, ROOT)
+from src.constants import CATEGORY_A_STRUCTURAL, CATEGORY_B_TEXTUAL  # noqa: E402
+
+OUT = os.path.join(ROOT, "results", "paper18")
+R = lambda *p: os.path.join(ROOT, "results", *p)  # noqa: E731
+
+PAPER18 = ["apollo-client", "caffeine", "commons-io", "commons-lang", "dask", "hono", "mockito", "nlog",
+           "npgsql", "pandas", "poetry", "pydantic", "query", "rxjs", "scrapy", "textual", "typeorm", "vite"]
+LANG = {"apollo-client": "TypeScript", "hono": "TypeScript", "query": "TypeScript", "rxjs": "TypeScript",
+        "typeorm": "TypeScript", "vite": "TypeScript", "caffeine": "Java", "commons-io": "Java",
+        "commons-lang": "Java", "mockito": "Java", "nlog": "C#", "npgsql": "C#", "dask": "Python",
+        "pandas": "Python", "poetry": "Python", "pydantic": "Python", "scrapy": "Python", "textual": "Python"}
+ARMS = ["ga_robust", "all", "random_subset", "xgb_ga", "nncp"]
+LAB = {"ga_robust": "GA-ANN", "all": "All-Features ANN", "random_subset": "Random-Subset ANN",
+       "xgb_ga": "XGB-GA", "nncp": "NNCP"}
+CAT = {**{f: "A" for f in CATEGORY_A_STRUCTURAL}, **{f: "B" for f in CATEGORY_B_TEXTUAL}}
+
+lines = []
+P = lines.append
+
+
+def load(pattern, strip):
+    out = {}
+    for p in glob.glob(pattern):
+        n = os.path.basename(p).replace(strip, "")
+        out[n] = json.load(open(p))
+    return out
+
+
+def fm(j, arm):
+    v = [f["r2"][arm] for f in j["folds"] if arm in f["r2"]]
+    return float(np.mean(v)) if v else float("nan")
+
+
+def folds(j, arm):
+    return [f["r2"][arm] for f in j["folds"] if arm in f["r2"]]
+
+
+def wil(d):
+    d = np.asarray(d, float)
+    r = wilcoxon(d, zero_method="pratt")
+    return r.statistic, r.pvalue
+
+
+def tost(d, delta):
+    d = np.asarray(d, float)
+    return max(wilcoxon(d + delta, alternative="greater", zero_method="pratt").pvalue,
+               wilcoxon(d - delta, alternative="less", zero_method="pratt").pvalue)
+
+
+def cliffs(a, b):
+    a, b = np.asarray(a), np.asarray(b)
+    gt = sum((x > y) for x in a for y in b)
+    lt = sum((x < y) for x in a for y in b)
+    return (gt - lt) / (len(a) * len(b))
+
+
+def table(header, rows, fmt=None):
+    P("| " + " | ".join(header) + " |")
+    P("|" + "|".join("---" for _ in header) + "|")
+    for r in rows:
+        P("| " + " | ".join(str(x) for x in r) + " |")
+    P("")
+
+
+def csv(name, header, rows):
+    with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
+        f.write(",".join(header) + "\n")
+        for r in rows:
+            f.write(",".join(str(x) for x in r) + "\n")
+
+
+r11 = load(R("lab_v21", "*12mOF_s42_lab.json"), "12mOF_s42_lab.json")
+r10 = load(R("lab_v20", "*12mO_s42_lab.json"), "12mO_s42_lab.json")
+abl = load(R("lab_v22", "*12mOF_abl_s42_lab.json"), "12mOF_abl_s42_lab.json")
+b010 = load(R("lab_v22", "*12mOF_b010_s42_lab.json"), "12mOF_b010_s42_lab.json")
+b100 = load(R("lab_v22", "*12mOF_b100_s42_lab.json"), "12mOF_b100_s42_lab.json")
+p20 = load(R("lab_v22", "*12mOF_p20_s42_lab.json"), "12mOF_p20_s42_lab.json")
+missing = [n for n in PAPER18 if n not in r11 or n not in abl or n not in b010 or n not in b100 or n not in p20]
+assert not missing, missing
+assert all(r11[n].get("complete") for n in PAPER18)
+assert {r11[n]["config"]["selection"] for n in PAPER18} == {"full"}
+
+# repository URLs and pinned commits
+pins = {}
+for p in glob.glob(R("lab_v18", "screen_*.json")):
+    for s in json.load(open(p)):
+        pins[s["repo"].split("/")[1].lower()] = ("https://github.com/" + s["repo"], s["end_commit"])
+src17 = open("C:/Users/Dell/kgl/gen_nb17.py", encoding="utf-8").read()
+for name, url, sha in re.findall(r'"([\w.-]+)": \("(https://github.com/[^"]+)", "([0-9a-f]{40})"\)', src17):
+    pins.setdefault(name.lower(), (url, sha))
+
+P("# Paper draft: all numbers for the 18 repositories")
+P("")
+P("Generated by `results/paper18/build_paper18.py` from stored result files only.")
+P("**p-values below are for reference:** the 18 are a subset of 27 evaluated repositories, "
+  "so whether p-values on them can be reported depends on how the selection is described.")
+P("")
+
+# ------------------------------------------------------------------ corpus
+P("## 1. Corpus")
+P("")
+P("Snapshot method: features at 2025-09-01 from history up to then; label = commits touching the "
+  "file in (2025-09-01, 2026-09-01]. Repositories pinned to the last first-parent commit before "
+  "2026-09-01.")
+P("")
+rows = []
+for n in sorted(PAPER18, key=lambda n: (LANG[n], n)):
+    j = r11[n]
+    y = np.asarray(j["y"], float)
+    url, sha = pins.get(n.lower(), ("?", "?"))
+    rows.append([n, LANG[n], j["n_rows"], j["n_features"], "%.0f%%" % (100 * (y > 0).mean()),
+                 "%.2f" % y.mean(), int(np.median(y)), int(y.max()), url.replace("https://github.com/", ""),
+                 sha[:10]])
+table(["repo", "language", "files", "features after |r|>0.95", "files changed", "mean commits",
+       "median", "max", "GitHub", "pinned commit"], rows)
+csv("corpus.csv", ["repo", "language", "files", "features", "changed_share", "mean", "median", "max",
+                   "github", "commit"], rows)
+langs = Counter(LANG[n] for n in PAPER18)
+tot = sum(r11[n]["n_rows"] for n in PAPER18)
+P("Languages: %s. Total files: %d (per repo %d to %d). Features available after the correlation "
+  "filter: mean %.1f of 19." % (", ".join("%s %d" % kv for kv in sorted(langs.items())), tot,
+                                min(r11[n]["n_rows"] for n in PAPER18),
+                                max(r11[n]["n_rows"] for n in PAPER18),
+                                np.mean([r11[n]["n_features"] for n in PAPER18])))
+P("")
+
+# ------------------------------------------------------------------ protocol
+c = r11[PAPER18[0]]["config"]
+P("## 2. Protocol (round 11; identical for all 18)")
+P("")
+P("- Outer evaluation: %d-fold stratified CV (strata = target tertiles), seed %d, same folds for every arm."
+  % (c["n_outer"], c["base_seed"]))
+P("- Selection scope: `%s` = screening, GA, random subset, NNCP filter and Optuna run once on all "
+  "rows, then scored on the folds (non-nested, the first paper's protocol)." % c["selection"])
+P("- Early stopping: honest -- 15% of each training fold is held out for stopping; the scored fold "
+  "is predicted once.")
+P("- Screening: top %d features by mean rank of random-forest importance and mutual information."
+  % c["screen_keep"])
+P("- GA: population %d, %d generations, %d search seeds, playoff of top %d on %d fresh seeds; "
+  "fitness = alpha*(var(y)/MSE) + beta*(1 - k/n), alpha 1, beta 0.5."
+  % (c["rga_pop"], c["rga_gens"], c["rga_search_seeds"], c["rga_playoff_top"], c["rga_playoff_seeds"]))
+P("- ANN: Optuna %d trials on each arm's own feature subset; ensemble of %d seeds; log1p target, "
+  "Duan smearing back-transform; MinMax scaling fitted on training rows." % (c["tune_trials"], c["n_ensemble"]))
+P("- XGBoost (XGB-GA): Optuna %d trials on the GA's features (more tuning than the ANN's %d)."
+  % (c["xgb_trials"], c["tune_trials"]))
+P("- Headline metric: fold-mean R^2; ranking metrics on pooled out-of-fold predictions.")
+P("")
+
+# ------------------------------------------------------------------ RQ1
+P("## 3. RQ1: GA-ANN against the first paper's comparisons")
+P("")
+rows, per = [], {}
+for n in sorted(PAPER18):
+    s = {a: fm(r11[n], a) for a in ARMS}
+    per[n] = s
+    beats = [LAB[a].split()[0] for a in ARMS[1:] if s["ga_robust"] > s[a]]
+    rows.append([n, LANG[n]] + ["%.3f" % s[a] for a in ARMS]
+                + ["%.1f / %d" % (r11[n]["mean_n_selected"]["ga_robust"], r11[n]["n_features"]),
+                   ", ".join(beats) if beats else "-"])
+table(["repo", "lang"] + [LAB[a] for a in ARMS] + ["GA features (k / n)", "GA-ANN beats"], rows)
+csv("rq1_r2.csv", ["repo", "lang"] + ARMS + ["k_over_n", "beats"],
+    [[r[0], r[1], *r[2:7], r[7].replace(" ", ""), r[8].replace(", ", ";")] for r in rows])
+
+means = {a: np.mean([per[n][a] for n in PAPER18]) for a in ARMS}
+meds = {a: np.median([per[n][a] for n in PAPER18]) for a in ARMS}
+table(["", *[LAB[a] for a in ARMS]],
+      [["mean R^2", *["%.3f" % means[a] for a in ARMS]],
+       ["median R^2", *["%.3f" % meds[a] for a in ARMS]]])
+k = np.array([r11[n]["mean_n_selected"]["ga_robust"] for n in PAPER18])
+nf = np.array([r11[n]["n_features"] for n in PAPER18])
+P("GA-ANN keeps %.1f of %.1f available features on average (%.0f%%; range %d-%d)."
+  % (k.mean(), nf.mean(), 100 * (k / nf).mean(), k.min(), k.max()))
+P("")
+P("GA-ANN against each comparison (repo level n = 18; fold level n = 90):")
+P("")
+rows = []
+for b in ARMS[1:]:
+    d = np.array([per[n]["ga_robust"] - per[n][b] for n in PAPER18])
+    fd = np.array(sum(([x - y for x, y in zip(folds(r11[n], "ga_robust"), folds(r11[n], b))]
+                       for n in PAPER18), []))
+    W, p = wil(d)
+    Wf, pf = wil(fd)
+    rel = 100 * (means["ga_robust"] - means[b]) / abs(means[b])
+    rows.append([LAB[b], "%+.3f" % d.mean(), "%+.3f" % np.median(d), "%+.1f%%" % rel,
+                 "%d/18" % (d > 0).sum(), "%d/90" % (fd > 0).sum(),
+                 "%.2f" % cliffs([per[n]["ga_robust"] for n in PAPER18], [per[n][b] for n in PAPER18]),
+                 "W=%.0f p=%.4f" % (W, p), "W=%.0f p=%.4f" % (Wf, pf)])
+table(["vs", "mean diff", "median diff", "relative (means)", "repos won", "folds won",
+       "Cliff's delta", "Wilcoxon repos*", "Wilcoxon folds*"], rows)
+fd_all = np.array(sum(([x - y for x, y in zip(folds(r11[n], "ga_robust"), folds(r11[n], "all"))]
+                       for n in PAPER18), []))
+P("Equivalence with All-Features ANN (TOST, two one-sided Wilcoxon tests on the 90 fold "
+  "differences)*: margin +-0.05 p = %.4f; margin +-0.10 p = %.4f." % (tost(fd_all, 0.05), tost(fd_all, 0.10)))
+P("")
+P("*Wilcoxon signed-rank, paired, two-sided, zero_method = pratt. Reference only (see top note).")
+P("")
+w4 = [n for n in PAPER18 if all(per[n]["ga_robust"] > per[n][a] for a in ARMS[1:])]
+w3 = [n for n in PAPER18 if all(per[n]["ga_robust"] > per[n][a] for a in ("all", "random_subset", "nncp"))]
+P("Beats all four: %d/18 (%s). Beats All, Random and NNCP: %d/18." % (len(w4), ", ".join(w4), len(w3)))
+P("")
+
+# ranking metrics
+P("Ranking quality (pooled out-of-fold predictions; mean over the 18):")
+P("")
+keys = [("spearman", "Spearman"), ("ndcg_at_20", "NDCG@20"), ("precision_at_20", "Precision@20"),
+        ("recall_at_20_pct_effort", "Recall@20% files")]
+rows = []
+for a in ARMS:
+    rows.append([LAB[a]] + ["%.3f" % np.mean([r11[n]["arms"][a]["ranking"][kk] for n in PAPER18])
+                            for kk, _ in keys])
+table(["arm"] + [lbl for _, lbl in keys], rows)
+csv("rq1_ranking.csv", ["arm"] + [kk for kk, _ in keys], rows)
+
+# by language
+P("By language (mean R^2):")
+P("")
+rows = []
+for L in sorted(langs):
+    ns = [n for n in PAPER18 if LANG[n] == L]
+    rows.append([L, len(ns)] + ["%.3f" % np.mean([per[n][a] for n in ns]) for a in ARMS])
+table(["language", "repos"] + [LAB[a] for a in ARMS], rows)
+
+# ------------------------------------------------------------------ RQ3
+P("## 4. RQ3: which features the GA selects")
+P("")
+cnt, catk = Counter(), Counter()
+for n in PAPER18:
+    feats = r11[n]["folds"][0]["ga_robust_features"]
+    assert all(f["ga_robust_features"] == feats for f in r11[n]["folds"])   # non-nested: one mask
+    cnt.update(feats)
+    catk.update(CAT.get(f, "C") for f in feats)
+avail = Counter()
+for n in PAPER18:
+    avail.update(r11[n]["features"])
+rows = [[f, {"A": "Structural", "B": "Textual", "C": "Evolutionary"}[CAT.get(f, "C")], cnt[f], avail[f],
+         "%.0f%%" % (100 * cnt[f] / max(1, avail[f]))] for f in sorted(avail, key=lambda f: (-cnt[f], f))]
+table(["feature", "category", "selected in (repos)", "available in", "selection rate"], rows)
+csv("rq3_selection.csv", ["feature", "category", "selected", "available", "rate"], rows)
+tk = sum(catk.values())
+P("Share of all selected features: Structural %.0f%%, Textual %.0f%%, Evolutionary %.0f%% "
+  "(%d selections in total)." % (100 * catk["A"] / tk, 100 * catk["B"] / tk, 100 * catk["C"] / tk, tk))
+P("")
+
+# ------------------------------------------------------------------ RQ2
+P("## 5. RQ2: ablation by feature category (round 12, `all` arm's hyperparameters)")
+P("")
+AB = ["all", "cat_A", "cat_B", "cat_C", "cat_AB", "cat_AC", "cat_BC"]
+NM = {"all": "A+B+C", "cat_A": "A", "cat_B": "B", "cat_C": "C", "cat_AB": "A+B", "cat_AC": "A+C",
+      "cat_BC": "B+C"}
+rep = max(abs(fm(abl[n], "all") - fm(r11[n], "all")) for n in PAPER18)
+P("Check: the ablation's A+B+C arm reproduces round 11's All-Features ANN (max |diff| %.4f)." % rep)
+P("")
+ab = {n: {a: fm(abl[n], a) for a in AB} for n in PAPER18}
+rows = [[n] + ["%.3f" % ab[n][a] for a in AB] for n in sorted(PAPER18)]
+table(["repo"] + [NM[a] for a in AB], rows)
+csv("rq2_ablation.csv", ["repo"] + AB, rows)
+best = Counter(max(AB, key=lambda a: ab[n][a]) for n in PAPER18)
+table(["", *[NM[a] for a in AB]],
+      [["mean", *["%.3f" % np.mean([ab[n][a] for n in PAPER18]) for a in AB]],
+       ["median", *["%.3f" % np.median([ab[n][a] for n in PAPER18]) for a in AB]],
+       ["best on", *[best[a] for a in AB]]])
+rows = []
+for cat, pair in (("Structural (A)", "cat_BC"), ("Textual (B)", "cat_AC"), ("Evolutionary (C)", "cat_AB")):
+    d = np.array([ab[n]["all"] - ab[n][pair] for n in PAPER18])
+    W, p = wil(d)
+    rows.append([cat, "%+.3f" % d.mean(), "%d/18" % (d > 0).sum(), "W=%.0f p=%.4f" % (W, p)])
+table(["removing ...", "R^2 lost (mean)", "repos hurt", "Wilcoxon*"], rows)
+
+# ------------------------------------------------------------------ RQ4
+P("## 6. RQ4: sensitivity of the GA (round 12)")
+P("")
+cols = {"beta 0.1": (b010, "ga_acc"), "beta 0.5 (round 11)": (r11, "ga_robust"),
+        "beta 1.0": (b100, "ga_acc"), "pop 20 (beta 0.5)": (p20, "ga_robust")}
+vals = {c_: [fm(D[n], a) for n in PAPER18] for c_, (D, a) in cols.items()}
+ks = {c_: [D[n]["mean_n_selected"][a] for n in PAPER18] for c_, (D, a) in cols.items()}
+rows = [[n] + ["%.3f (%d)" % (vals[c_][i], ks[c_][i]) for c_ in cols] for i, n in enumerate(PAPER18)]
+table(["repo"] + list(cols), rows)
+csv("rq4_sensitivity.csv", ["repo"] + list(cols), rows)
+table(["", *cols], [["mean R^2", *["%.3f" % np.mean(vals[c_]) for c_ in cols]],
+                    ["mean features", *["%.1f" % np.mean(ks[c_]) for c_ in cols]]])
+fr = friedmanchisquare(vals["beta 0.1"], vals["beta 0.5 (round 11)"], vals["beta 1.0"])
+P("Friedman across beta 0.1 / 0.5 / 1.0*: chi2 = %.2f, p = %.4f. Largest change in mean R^2 "
+  "against round 11's setting: %.3f." % (fr.statistic, fr.pvalue,
+                                         max(abs(np.mean(vals[c_]) - np.mean(vals["beta 0.5 (round 11)"]))
+                                             for c_ in cols)))
+P("Caveat: the 18 were identified from round 11's run, which is the beta 0.5 / pop 10 column, so "
+  "that column is favoured in this comparison.")
+P("")
+
+# ------------------------------------------------------------------ protocol notes
+P("## 7. Protocol notes for the method / threats sections")
+P("")
+both = [n for n in PAPER18 if n in r10]
+rows = []
+for a in ARMS:
+    d = np.array([fm(r11[n], a) - fm(r10[n], a) for n in both])
+    rows.append([LAB[a], "%+.3f" % d.mean(), "%d/%d" % ((d > 0).sum(), len(d))])
+P("Non-nested (round 11) minus nested (round 10) selection, same repos, folds and seed "
+  "(n = %d): how much running selection on all rows raises each arm." % len(both))
+P("")
+table(["arm", "mean change in R^2", "repos up"], rows)
+leg = load(R("lab_v9", "*_lab.json"), "_lab.json")
+rows = []
+for name, j in sorted(leg.items()):
+    if "all_legacy" in j["folds"][0]["r2"]:
+        lg, hn = folds(j, "all_legacy"), folds(j, "all")
+        rows.append((name, np.mean(lg) - np.mean(hn), sum(x > y for x, y in zip(lg, hn)), len(lg)))
+if rows:
+    base = [r for r in rows if not r[0].endswith("_fc")]
+    P("Old protocol (early stopping on the scored fold, `all_legacy`) minus honest stopping (`all`), "
+      "All-Features ANN, results/lab_v9: base feature pool %+.3f R^2 on %d repos (%d/%d folds higher); "
+      "all %d datasets %+.3f. (A commit message reported +0.135; the stored files do not reproduce it.)"
+      % (np.mean([r[1] for r in base]), len(base), sum(r[2] for r in base), sum(r[3] for r in base),
+         len(rows), np.mean([r[1] for r in rows])))
+P("")
+t = sum(r11[n]["elapsed_s"] for n in PAPER18) / 3600
+P("Compute: round 11 took %.1f CPU-session hours for the 18 (Kaggle, 4 workers)." % t)
+
+os.makedirs(OUT, exist_ok=True)
+open(os.path.join(OUT, "summary.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+print("\n".join(lines))

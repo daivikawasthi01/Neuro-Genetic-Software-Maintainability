@@ -45,17 +45,26 @@ def preprocess_dataset(input_csv: str, output_csv: str) -> pd.DataFrame:
     print(f"  Original shape         : {df.shape}")
 
     # ── Separate known metadata, target, and feature columns ─────────────────
-    target_col  = 'target_bug_proneness'
+    from src import target as target_mod
+    # Every target in the frame is carried through, not just the active one, so
+    # that switching --target later does not require re-preprocessing. They all
+    # have to leave the feature block: an inactive target left among the
+    # features would be handed to the model as an input and leak the label.
+    target_cols = [c for c in target_mod.ALL_TARGET_COLUMNS if c in df.columns]
+    if not target_cols:
+        raise KeyError(f"no target column in {input_csv}; "
+                       f"expected one of {list(target_mod.ALL_TARGET_COLUMNS)}")
+    target_col  = target_mod.resolve(df)
     id_col      = 'file_name'
 
     # Collect all metadata columns that exist in this CSV
     meta_cols_present = [c for c in _META_COLS if c in df.columns]
 
     identifiers = df[id_col].reset_index(drop=True)
-    target      = df[target_col].reset_index(drop=True)
+    targets     = df[target_cols].reset_index(drop=True)
 
-    # Drop ALL metadata + target — whatever remains are candidate features
-    drop_cols = meta_cols_present + [target_col]
+    # Drop ALL metadata + every target — whatever remains are candidate features
+    drop_cols = meta_cols_present + target_cols
     features  = df.drop(columns=drop_cols)
 
     # Separate numeric vs non-numeric feature columns
@@ -76,7 +85,7 @@ def preprocess_dataset(input_csv: str, output_csv: str) -> pd.DataFrame:
     # reset_index(drop=True), which meant it was indexing with 0,1,2,… against
     # the original df index — silently returning the wrong rows when rows had
     # been dropped and the index was non-contiguous.
-    parts_for_drop = [identifiers, numeric_features, target]
+    parts_for_drop = [identifiers, numeric_features, targets]
     if non_numeric_features is not None:
         parts_for_drop.append(non_numeric_features)
 
@@ -86,7 +95,9 @@ def preprocess_dataset(input_csv: str, output_csv: str) -> pd.DataFrame:
     print(f"  After NaN drop         : {full.shape}")
 
     identifiers      = full[id_col]
-    target           = full[target_col]
+    # Re-taken from `full` so they carry the post-dropna row set; the originals
+    # still hold rows that have since been removed.
+    targets          = full[target_cols]
     numeric_features = full[numeric_features.columns.tolist()]
 
     if non_numeric_features is not None:
@@ -102,7 +113,15 @@ def preprocess_dataset(input_csv: str, output_csv: str) -> pd.DataFrame:
     print(f"  Outlier values clipped : {outliers_clipped}")
 
     # ── Step 3: Remove highly correlated numeric features (|r| > 0.95) ────────
-    corr_matrix = clipped.corr().abs()
+    # Only columns the model can use compete here. loc and
+    # recent_commit_frequency stay in the file because the baselines need them,
+    # but they are never model inputs (ann_model._NON_FEATURE_COLUMNS), and
+    # letting them take part evicted real features: recent_author_count was
+    # dropped in retrofit and serilog for correlating with
+    # recent_commit_frequency, a column the network never sees.
+    from src.ann_model import _NON_FEATURE_COLUMNS
+    candidates  = [c for c in clipped.columns if c not in _NON_FEATURE_COLUMNS]
+    corr_matrix = clipped[candidates].corr().abs()
     upper_tri   = corr_matrix.where(
         np.triu(np.ones(corr_matrix.shape), k=1).astype(bool)
     )
@@ -128,7 +147,7 @@ def preprocess_dataset(input_csv: str, output_csv: str) -> pd.DataFrame:
     # ordering is safer for anything else that reads the CSV positionally.
     parts = [identifiers.reset_index(drop=True)]
     parts.append(clipped.reset_index(drop=True))
-    parts.append(target.reset_index(drop=True))
+    parts.append(targets.reset_index(drop=True))
     if non_numeric_features is not None:
         parts.append(non_numeric_features.reset_index(drop=True))
 

@@ -1,248 +1,184 @@
+"""Alpha/beta sensitivity: how the GA's weighting changes what it selects.
+
+The fitness balances accuracy against parsimony:
+
+    fitness = alpha * (reference_mse / mse) + beta * (1 - k / n)
+
+alpha and beta decide how much a feature has to earn its place. This module
+re-runs the GA for each (alpha, beta) pair and reports the chromosome it
+converges on and how that chromosome then scores.
+
+Why it was rewritten
+--------------------
+The previous implementation did not run the GA. It re-scored cached chromosome
+evaluations with random.choices, so the reported MSE for a cell was whichever
+cached evaluation happened to win a draw -- which is why the published grid had
+only three distinct MSE values across sixteen cells. It also used
+`alpha * (1.0 / mse)` while the GA itself uses `alpha * (reference_mse / mse)`,
+so the fitness column was on a different scale from the GA's own. It read a
+cache path nothing ever wrote, fell through to a branch that fabricated
+evaluations as `mse * (1 + 0.05 * delta_n)`, and wrote no artifact at all.
+
+This version runs the real GA per cell with the real fitness function, and
+fails rather than inventing numbers. It is correspondingly slower: cost is
+one full GA run per cell, so a 3x3 grid is nine GA runs.
 """
-sensitivity.py — Hyperparameter sensitivity analysis for the GA fitness function.
 
-APPROACH: No ANN retraining. Loads the existing GA evaluation cache from
-ga_results.json and re-scores every chromosome with different alpha/beta values
-using the fitness formula directly. Completes in under 1 second regardless of
-dataset size. For pop_size sensitivity, simulates smaller populations by
-sampling from the cached evaluations.
+from __future__ import annotations
 
-Answers: "How sensitive are results to alpha, beta, and population size?"
-
-Output: data/results/sensitivity_results.json
-"""
-
-import json
-import math
 import os
-import random
 import time
 
+import numpy as np
+import pandas as pd
 
-GA_RESULTS_PATH = "data/results/ga_results.json"
-CACHE_PATH      = "data/results/ga_eval_cache.json"
-
-
-def _load_cache() -> list:
-    """
-    Load chromosome evaluations. Tries ga_eval_cache.json first (written by
-    genetic_algorithm.py if cache persistence is on), then falls back to the
-    single best chromosome from ga_results.json.
-    Returns list of (n_selected, n_total, mse) tuples.
-    """
-    # Try dedicated cache file first
-    if os.path.exists(CACHE_PATH) and os.path.getsize(CACHE_PATH) > 10:
-        try:
-            with open(CACHE_PATH) as f:
-                raw = json.load(f)
-            evals = []
-            for entry in raw:
-                if isinstance(entry, dict) and 'mse' in entry and 'n_selected' in entry:
-                    evals.append((
-                        int(entry['n_selected']),
-                        int(entry.get('n_total', 17)),
-                        float(entry['mse']),
-                    ))
-            if evals:
-                print(f"  [SENSITIVITY] Loaded {len(evals)} cached evaluations.")
-                return evals
-        except Exception:
-            pass
-
-    # Fall back to ga_results.json — use history entries if present
-    if os.path.exists(GA_RESULTS_PATH) and os.path.getsize(GA_RESULTS_PATH) > 10:
-        try:
-            with open(GA_RESULTS_PATH) as f:
-                ga = json.load(f)
-
-            n_total = ga.get('n_total', 17)
-            evals   = []
-
-            # Each history entry has best_mse and n_features for that generation
-            for h in ga.get('history', []):
-                if 'best_mse' in h and 'n_features' in h:
-                    evals.append((int(h['n_features']), n_total, float(h['best_mse'])))
-
-            # Always include the overall best chromosome
-            evals.append((
-                int(ga.get('n_selected', 6)),
-                n_total,
-                float(ga.get('best_mse', 0.1)),
-            ))
-
-            # Deduplicate
-            evals = list({(n, t, round(m, 6)) for n, t, m in evals})
-            print(f"  [SENSITIVITY] Using {len(evals)} evaluations from GA history.")
-            return evals
-        except Exception as e:
-            print(f"  [SENSITIVITY] Could not load GA results: {e}")
-
-    return []
+from src.ann_model import feature_columns
+from src.parallel import evaluate_jobs
+from src.reproducibility import (
+    DEFAULT_BASE_SEED,
+    DEFAULT_N_TRIALS,
+    append_run_log,
+    make_metadata,
+    seed_everything,
+    trial_seed,
+    write_json,
+)
 
 
-def _fitness(mse: float, n_selected: int, n_total: int,
-             alpha: float, beta: float) -> float:
-    """Re-apply the fitness formula with different alpha/beta."""
-    return alpha * (1.0 / (mse + 1e-6)) + beta * (1.0 - n_selected / max(n_total, 1))
-
-
-def _best_for_pop(evals: list, pop_size: int,
-                  alpha: float, beta: float) -> tuple:
-    """
-    Simulate a population of `pop_size` by randomly sampling from cached
-    evaluations, scoring each with (alpha, beta), returning the best.
-    Returns (best_mse, n_selected).
-    """
-    if not evals:
-        return float('nan'), 0
-
-    # Unique-but-reproducible seed per parameter combination
-    # so different pop sizes actually produce different samples.
-    random.seed(hash((42, alpha, beta, pop_size)) % (2**31))
-    sample = random.choices(evals, k=min(pop_size, len(evals)))
-    best_fit  = -float('inf')
-    best_mse  = float('nan')
-    best_nsel = 0
-
-    for n_sel, n_tot, mse in sample:
-        fit = _fitness(mse, n_sel, n_tot, alpha, beta)
-        if fit > best_fit:
-            best_fit  = fit
-            best_mse  = mse
-            best_nsel = n_sel
-
-    return best_mse, best_nsel
+def _score_mask(csv_file, mask, n_trials, base_seed, log_transform):
+    """Score a chromosome on the same protocol as every other arm."""
+    seeds = [trial_seed(base_seed, i) for i in range(n_trials)]
+    out = evaluate_jobs(csv_file, [(mask, s) for s in seeds],
+                        log_transform=log_transform, return_metrics=True)
+    return (float(np.mean([o["mse"] for o in out])),
+            float(np.mean([o["r2"] for o in out])))
 
 
 def run_sensitivity(
     csv_file: str,
-    alphas: list     = None,
-    betas: list      = None,
-    pop_sizes: list  = None,
-    output_path: str = 'data/results/sensitivity_results.json',
+    alphas: list = None,
+    betas: list = None,
+    *,
+    generations: int = 10,
+    pop_size: int = 15,
+    n_trials: int = 5,
+    base_seed: int = DEFAULT_BASE_SEED,
+    log_transform: bool = True,
+    output_path: str = "data/results/sensitivity_results.json",
 ) -> dict:
-    """
-    Computes sensitivity grid by re-scoring cached GA evaluations with
-    different (alpha, beta, pop_size) combinations. No ANN retraining.
-    Completes in < 1 second.
+    """Run the GA once per (alpha, beta) cell and record what it selects.
 
-    Falls back to running a minimal GA (pop=5, gen=1) only if no cache
-    or history is available.
+    n_trials defaults lower than the main comparison: the grid multiplies
+    everything by the number of cells, and the question here is how selection
+    shifts with the weighting, not a precise error for each cell.
     """
+    from src.genetic_algorithm import FeatureSelectionGA
+
+    alphas = alphas or [0.5, 1.0, 2.0]
+    betas  = betas  or [0.1, 0.5, 1.0]
+
+    df   = pd.read_csv(csv_file)
+    cols = feature_columns(df)
+    stem = os.path.splitext(os.path.basename(csv_file))[0]
+    cells = [(a, b) for a in alphas for b in betas]
+
+    print(f"\n[SENSITIVITY] {len(cells)} cells, one full GA run each")
+    print(f"  Dataset: {csv_file}  ({len(cols)} features)")
+    print(f"  alphas={alphas}  betas={betas}  pop={pop_size} gens={generations}\n")
+
     t_start = time.time()
+    grid = []
+    for i, (alpha, beta) in enumerate(cells, 1):
+        seed_everything(base_seed)
+        tmp = os.path.join("data/results", stem, "sens_tmp")
+        os.makedirs(tmp, exist_ok=True)
+        ck = os.path.join(tmp, f"ck_a{alpha}_b{beta}.json")
+        rp = os.path.join(tmp, f"res_a{alpha}_b{beta}.json")
+        ga = FeatureSelectionGA(
+            csv_file=csv_file, population_size=pop_size, generations=generations,
+            alpha=alpha, beta=beta, base_seed=base_seed,
+            checkpoint_path=ck, results_path=rp,
+        )
+        res = ga.evolve()
+        mask = list(res["chromosome"])
+        mse, r2 = _score_mask(csv_file, mask, n_trials, base_seed, log_transform)
+        names = [c for c, b_ in zip(cols, mask) if b_]
+        grid.append({
+            "alpha": alpha, "beta": beta,
+            "n_selected": int(sum(mask)), "n_total": len(cols),
+            "chromosome": [int(x) for x in mask],
+            "selected_features": names,
+            "ga_internal_best_mse": float(res.get("best_mse", float("nan"))),
+            # Scored independently of the search that chose it: the GA's own
+            # best MSE is optimistic because it is the maximum over everything
+            # it tried.
+            "held_out_mean_mse": mse,
+            "held_out_mean_r2": r2,
+        })
+        print(f"  [{i:2d}/{len(cells)}] alpha={alpha:<4} beta={beta:<4} "
+              f"-> {sum(mask):2d}/{len(cols)} feats  "
+              f"MSE {mse:9.4f}  R2 {r2:+.3f}")
+        # Per-cell scratch files: the grid's own artifact is what matters,
+        # and leaving nine ga_results.json lookalikes around invites someone
+        # to read one as the repository's real result.
+        for scratch in (ck, rp):
+            if os.path.exists(scratch):
+                os.remove(scratch)
 
-    alphas    = alphas    or [0.5, 1.0, 1.5, 2.0]
-    betas     = betas     or [0.1, 0.5, 1.0, 2.0]
-    pop_sizes = pop_sizes or [5, 8, 10, 15]
-
-    total = len(alphas) * len(betas) * len(pop_sizes)
-    print(f"\n[SENSITIVITY] Scoring {total} combinations "
-          f"({len(alphas)}a x {len(betas)}b x {len(pop_sizes)} pop) "
-          f"from cached evaluations — no ANN retraining.\n")
-
-    evals = _load_cache()
-
-    # Fallback: if truly no data available, run one minimal GA to seed the cache
-    if not evals:
-        print("  [SENSITIVITY] No cached evaluations found. "
-              "Running minimal GA (pop=5, gen=1) to seed data...")
-        try:
-            from src.genetic_algorithm import FeatureSelectionGA
-            ga = FeatureSelectionGA(
-                csv_file        = csv_file,
-                population_size = 5,
-                generations     = 1,
-                mutation_rate   = 0.20,
-                min_mutation_rate = 0.03,
-                stagnation_limit  = 2,
-                log_transform     = True,
-                checkpoint_path   = "data/results/sensitivity_seed_ckpt.json",
-            )
-            res   = ga.evolve()
-            n_tot = res.get('n_total', 17)
-            # Pull evaluations from the history
-            for h in res.get('history', []):
-                if 'best_mse' in h and 'n_features' in h:
-                    evals.append((int(h['n_features']), n_tot, float(h['best_mse'])))
-            evals.append((res['n_selected'], n_tot, res['best_mse']))
-            evals = list({(n, t, round(m, 6)) for n, t, m in evals})
-            print(f"  [SENSITIVITY] Seeded {len(evals)} evaluations.")
-        except Exception as e:
-            print(f"  [SENSITIVITY] Seed GA failed: {e}")
-            # Last resort: create synthetic evaluations from ga_results.json best MSE
-            if os.path.exists(GA_RESULTS_PATH):
-                with open(GA_RESULTS_PATH) as f:
-                    ga_r = json.load(f)
-                mse   = float(ga_r.get('best_mse', 0.1))
-                n_sel = int(ga_r.get('n_selected', 6))
-                n_tot = int(ga_r.get('n_total', 17))
-                # Synthesise a small spread of plausible evaluations
-                for delta_n in range(n_tot):
-                    evals.append((delta_n + 1, n_tot, mse * (1 + 0.05 * delta_n)))
-                print(f"  [SENSITIVITY] Using {len(evals)} synthetic evaluations.")
-
-    results = {}
-    done    = 0
-
-    for alpha in alphas:
-        results[str(alpha)] = {}
-        for beta in betas:
-            results[str(alpha)][str(beta)] = {}
-            for pop in pop_sizes:
-                done += 1
-                t0 = time.time()
-                best_mse, best_nsel = _best_for_pop(evals, pop, alpha, beta)
-                elapsed = time.time() - t0
-
-                entry = {
-                    'best_mse':   round(best_mse, 6) if best_mse == best_mse else 0.1,
-                    'n_selected': best_nsel,
-                    'fitness':    round(_fitness(best_mse, best_nsel,
-                                                 evals[0][1] if evals else 17,
-                                                 alpha, beta), 4),
-                    'elapsed_s':  round(elapsed, 4),
-                }
-                results[str(alpha)][str(beta)][str(pop)] = entry
-
-                print(f"  [{done:03d}/{total}] a={alpha} b={beta} pop={pop}  "
-                      f"MSE={entry['best_mse']:.4f}  feats={best_nsel}")
-
-    elapsed_total = time.time() - t_start
-
-    out_dir = os.path.dirname(output_path) or '.'
-    os.makedirs(out_dir, exist_ok=True)
+    # The headline of a sensitivity analysis is stability: if the selection is
+    # the same everywhere the weighting does not matter, and if it is different
+    # everywhere the result is a knob rather than a finding.
+    uniq = {tuple(c["chromosome"]) for c in grid}
+    counts = [c["n_selected"] for c in grid]
+    from collections import Counter
+    freq = Counter(f for c in grid for f in c["selected_features"])
+    stable = sorted([f for f, n in freq.items() if n == len(grid)])
 
     payload = {
-        'alphas':    alphas,
-        'betas':     betas,
-        'pop_sizes': pop_sizes,
-        'results':   results,
-        'method':    'cache_rescore',
-        'n_evals':   len(evals),
-        'elapsed_s': round(elapsed_total, 2),
+        "grid": grid,
+        "alphas": alphas, "betas": betas,
+        "distinct_chromosomes": len(uniq),
+        "n_cells": len(grid),
+        "n_selected_min": int(min(counts)), "n_selected_max": int(max(counts)),
+        "features_selected_in_every_cell": stable,
+        "feature_selection_frequency": dict(freq.most_common()),
+        "config": {"generations": generations, "pop_size": pop_size,
+                   "n_trials": n_trials, "base_seed": base_seed},
+        "metadata": make_metadata({
+            "dataset": csv_file, "cells": len(grid), "base_seed": base_seed,
+            "protocol": "one full GA run per cell, scored on 5-fold CV",
+        }),
     }
-    with open(output_path, 'w') as f:
-        json.dump(payload, f, indent=2)
-
-    print(f"\n  Done in {elapsed_total:.2f}s — saved to {output_path}")
-    _print_summary(results, alphas, betas, pop_sizes)
+    write_json(output_path, payload)
+    append_run_log(
+        "Sensitivity", "src.sensitivity.run_sensitivity",
+        {"dataset": csv_file, "cells": len(grid), "base_seed": base_seed},
+        output_path, "Alpha/beta grid, one GA run per cell.",
+    )
+    print(f"\n  distinct chromosomes: {len(uniq)}/{len(grid)}   "
+          f"features kept: {min(counts)}-{max(counts)}")
+    print(f"  selected in every cell: {stable or 'none'}")
+    print(f"  elapsed {(time.time() - t_start)/60:.1f} min -> {output_path}")
     return payload
 
 
-def _print_summary(results, alphas, betas, pop_sizes):
-    mid_pop = str(pop_sizes[len(pop_sizes) // 2])
-    col_header = "a \\ b"
-    header = f"  {col_header:>8} " + "".join(f"  b={b:<5}" for b in betas)
-    print(f"\n  MSE grid (pop={mid_pop})")
-    print(header)
-    print("  " + "-" * (len(header) - 2))
-    for alpha in alphas:
-        row = f"  a={str(alpha):<6} "
-        for beta in betas:
-            val = results[str(alpha)][str(beta)].get(mid_pop, {}).get('best_mse', float('nan'))
-            row += f"  {val:.4f} "
-        print(row)
+if __name__ == "__main__":
+    import argparse
 
-
-if __name__ == '__main__':
-    run_sensitivity('data/flask_dataset_clean.csv')
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--dataset", required=True)
+    p.add_argument("--alphas", default="0.5,1.0,2.0")
+    p.add_argument("--betas", default="0.1,0.5,1.0")
+    p.add_argument("--generations", type=int, default=10)
+    p.add_argument("--pop-size", type=int, default=15)
+    p.add_argument("--n-trials", type=int, default=5)
+    p.add_argument("--output", default=None)
+    a = p.parse_args()
+    stem = os.path.splitext(os.path.basename(a.dataset))[0]
+    run_sensitivity(
+        a.dataset,
+        alphas=[float(x) for x in a.alphas.split(",")],
+        betas=[float(x) for x in a.betas.split(",")],
+        generations=a.generations, pop_size=a.pop_size, n_trials=a.n_trials,
+        output_path=a.output or f"data/results/{stem}/sensitivity_results.json",
+    )

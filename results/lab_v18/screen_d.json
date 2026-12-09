@@ -1,0 +1,100 @@
+[
+ {
+  "repo": "celery/celery",
+  "files": 178,
+  "langs": {
+   "python": 178
+  },
+  "changed_share": 0.398876404494382,
+  "commits_per_file": 1.2752808988764044,
+  "max_over_mean": 11.762114537444935,
+  "top10_share": 0.5638766519823789,
+  "end_commit": "e522ec899ebd78c3e8365cef5417f482736efefe"
+ },
+ {
+  "repo": "HypothesisWorks/hypothesis",
+  "files": 6,
+  "langs": {
+   "python": 6
+  },
+  "changed_share": 0.8333333333333334,
+  "commits_per_file": 16.5,
+  "max_over_mean": 4.96969696969697,
+  "top10_share": 0.8282828282828283,
+  "end_commit": "a8dcd7422a325926693b5464f73349e361562b7c"
+ },
+ {
+  "repo": "typeorm/typeorm",
+  "files": 468,
+  "langs": {
+   "typescript": 468
+  },
+  "changed_share": 0.7991452991452992,
+  "commits_per_file": 3.8803418803418803,
+  "max_over_mean": 12.112334801762115,
+  "top10_share": 0.43612334801762115,
+  "end_commit": "b495ed449c9b606aab3fbed0debac07e8f385f2d"
+ },
+ {
+  "repo": "statelyai/xstate",
+  "files": 96,
+  "langs": {
+   "typescript": 96
+  },
+  "changed_share": 0.6145833333333334,
+  "commits_per_file": 9.229166666666666,
+  "max_over_mean": 13.110609480812641,
+  "top10_share": 0.6760722347629797,
+  "end_commit": "e916218b48cf536aad031b7ae5efa40ce95895fb"
+ },
+ {
+  "repo": "javaparser/javaparser",
+  "files": 759,
+  "langs": {
+   "java": 759
+  },
+  "changed_share": 0.997364953886693,
+  "commits_per_file": 1.4123847167325427,
+  "max_over_mean": 12.036380597014926,
+  "top10_share": 0.32369402985074625,
+  "end_commit": "1763a3b379fc5a4fc913dd7335d5812f26899582"
+ },
+ {
+  "repo": "netty/netty",
+  "files": 2240,
+  "langs": {
+   "java": 2240
+  },
+  "changed_share": 0.20267857142857143,
+  "commits_per_file": 0.4138392857142857,
+  "max_over_mean": 62.82632146709817,
+  "top10_share": 0.7518878101402373,
+  "end_commit": "f279b3c9f17231885f32c5087dde2da3da30587d"
+ },
+ {
+  "repo": "npgsql/npgsql",
+  "files": 323,
+  "langs": {
+   "csharp": 322,
+   "python": 1
+  },
+  "changed_share": 0.8452012383900929,
+  "commits_per_file": 2.1857585139318885,
+  "max_over_mean": 12.810198300283286,
+  "top10_share": 0.3980169971671388,
+  "end_commit": "af6676e70ea51699df13b9f97db8f02bb9b6f629"
+ },
+ {
+  "repo": "OrchardCMS/OrchardCore",
+  "files": 4513,
+  "langs": {
+   "csharp": 4496,
+   "typescript": 17
+  },
+  "changed_share": 0.24573454464879238,
+  "commits_per_file": 0.41790383337026366,
+  "max_over_mean": 40.67921527041358,
+  "top10_share": 0.6511134676564156,
+  "end_commit": "3dc6303d2c1170872e88bd338a42642e68babe64"
+ }
+]

@@ -1,0 +1,100 @@
+[
+ {
+  "repo": "Textualize/textual",
+  "files": 248,
+  "langs": {
+   "python": 247,
+   "typescript": 1
+  },
+  "changed_share": 0.3709677419354839,
+  "commits_per_file": 2.4233870967741935,
+  "max_over_mean": 24.346089850249584,
+  "top10_share": 0.697171381031614,
+  "end_commit": "06dbeef4bb70fb718236aa418ed658ef4667a126"
+ },
+ {
+  "repo": "python-poetry/poetry",
+  "files": 191,
+  "langs": {
+   "python": 191
+  },
+  "changed_share": 0.46596858638743455,
+  "commits_per_file": 1.2513089005235603,
+  "max_over_mean": 10.389121338912133,
+  "top10_share": 0.4895397489539749,
+  "end_commit": "e33ce99067f6a28537aebd23caabc2c49aae5ed8"
+ },
+ {
+  "repo": "nestjs/nest",
+  "files": 955,
+  "langs": {
+   "typescript": 955
+  },
+  "changed_share": 0.7403141361256544,
+  "commits_per_file": 1.6230366492146597,
+  "max_over_mean": 12.938709677419354,
+  "top10_share": 0.40774193548387094,
+  "end_commit": "39fbddae51281ca56bf2fed9123d98e61509066c"
+ },
+ {
+  "repo": "drizzle-team/drizzle-orm",
+  "files": 689,
+  "langs": {
+   "typescript": 689
+  },
+  "changed_share": 0.06386066763425254,
+  "commits_per_file": 0.10159651669085631,
+  "max_over_mean": 39.371428571428574,
+  "top10_share": 1.0,
+  "end_commit": "b7862528fd8fc39bc2653a6c18dad7c1f4e68d10"
+ },
+ {
+  "repo": "mockito/mockito",
+  "files": 516,
+  "langs": {
+   "java": 516
+  },
+  "changed_share": 0.08139534883720931,
+  "commits_per_file": 0.1375968992248062,
+  "max_over_mean": 72.67605633802818,
+  "top10_share": 1.0,
+  "end_commit": "5a676bcd9ef9a10db46e1dc34e190eb46faa2687"
+ },
+ {
+  "repo": "JabRef/jabref",
+  "files": 1698,
+  "langs": {
+   "java": 1696,
+   "python": 2
+  },
+  "changed_share": 0.8250883392226148,
+  "commits_per_file": 2.9693757361601882,
+  "max_over_mean": 27.615232050773503,
+  "top10_share": 0.40420468068226895,
+  "end_commit": "ff65ab814df14ba527381e2b25836c3171444a23"
+ },
+ {
+  "repo": "MudBlazor/MudBlazor",
+  "files": 895,
+  "langs": {
+   "csharp": 895
+  },
+  "changed_share": 0.8435754189944135,
+  "commits_per_file": 4.166480446927374,
+  "max_over_mean": 18.960847412174846,
+  "top10_share": 0.47894877983373557,
+  "end_commit": "eddf928ef7e56d2cece586806727e4cae9ced134"
+ },
+ {
+  "repo": "bitwarden/server",
+  "files": 2444,
+  "langs": {
+   "csharp": 2444
+  },
+  "changed_share": 0.27700490998363336,
+  "commits_per_file": 1.3019639934533551,
+  "max_over_mean": 231.95725958516658,
+  "top10_share": 0.8054682589566311,
+  "end_commit": "9a87169066a984507e837b5fb8377a41c1de50c6"
+ }
+]

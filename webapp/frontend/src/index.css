@@ -1,0 +1,221 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. Neutral greys, one indigo accent. Risk uses ColorBrewer YlOrBr
+   (sequential, colour-blind safe) and is always paired with a text label. */
+:root {
+  --background: #ffffff;
+  --foreground: #111827;
+  --surface: #f9fafb;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --muted: #f3f4f6;
+  --muted-foreground: #4b5563;
+  --border: #e5e7eb;
+  --input: #d1d5db;
+  --ring: #6366f1;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-foreground: #ffffff;
+  --primary-soft: #eef2ff;
+  --primary-soft-foreground: #3730a3;
+  --accent: #f3f4f6;
+  --destructive: #b91c1c;
+  --destructive-soft: #fef2f2;
+  --success: #047857;
+  --success-soft: #ecfdf5;
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --sidebar: #f9fafb;
+
+  --cat-a: #4c72b0;
+  --cat-b: #55a868;
+  --cat-c: #8172b2;
+  --cat-a-soft: #eaf0fa;
+  --cat-b-soft: #e9f5ec;
+  --cat-c-soft: #f0edf8;
+
+  --chart-text: #4b5563;
+  --chart-grid: #eef0f3;
+  --chart-axis: #d1d5db;
+}
+
+.dark {
+  --background: #0b0f17;
+  --foreground: #e5e7eb;
+  --surface: #0f1420;
+  --card: #111827;
+  --card-foreground: #e5e7eb;
+  --muted: #1a2232;
+  --muted-foreground: #9ca3af;
+  --border: #1f2937;
+  --input: #374151;
+  --ring: #818cf8;
+  --primary: #6366f1;
+  --primary-hover: #818cf8;
+  --primary-foreground: #ffffff;
+  --primary-soft: #1e1b4b;
+  --primary-soft-foreground: #c7d2fe;
+  --accent: #1a2232;
+  --destructive: #f87171;
+  --destructive-soft: #2a1215;
+  --success: #34d399;
+  --success-soft: #0b2a20;
+  --warning: #fbbf24;
+  --warning-soft: #2a2008;
+  --sidebar: #0d121c;
+
+  --cat-a: #7fa3e0;
+  --cat-b: #7fcf93;
+  --cat-c: #ab9de6;
+  --cat-a-soft: #16223a;
+  --cat-b-soft: #12271a;
+  --cat-c-soft: #1f1a36;
+
+  --chart-text: #9ca3af;
+  --chart-grid: #1c2433;
+  --chart-axis: #374151;
+}
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-accent: var(--accent);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-sidebar: var(--sidebar);
+  --color-cat-a: var(--cat-a);
+  --color-cat-b: var(--cat-b);
+  --color-cat-c: var(--cat-c);
+  --color-cat-a-soft: var(--cat-a-soft);
+  --color-cat-b-soft: var(--cat-b-soft);
+  --color-cat-c-soft: var(--cat-c-soft);
+
+  --color-risk-1: #fff7bc;
+  --color-risk-2: #fee391;
+  --color-risk-3: #fec44f;
+  --color-risk-4: #fe9929;
+  --color-risk-5: #ec7014;
+  --color-risk-6: #cc4c02;
+  --color-risk-7: #8c2d04;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  code,
+  kbd,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+}
+
+@keyframes cr-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes cr-slide-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes cr-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cr-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.cr-sheet[data-state="open"] {
+  animation: cr-slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cr-sheet[data-state="closed"] {
+  animation: cr-slide-out 160ms ease-in;
+}
+.cr-overlay[data-state="open"] {
+  animation: cr-fade-in 180ms ease-out;
+}
+.cr-overlay[data-state="closed"] {
+  animation: cr-fade-out 140ms ease-in;
+}
+.cr-fade[data-state="open"] {
+  animation: cr-fade-in 140ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

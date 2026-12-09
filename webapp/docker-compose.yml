@@ -1,0 +1,29 @@
+# Run from webapp/:  docker compose up --build    -> http://localhost:8000
+# (not built or tested on the development machine)
+services:
+  api-base:
+    build:
+      context: ..
+      dockerfile: webapp/backend/Dockerfile
+    image: changeradar-api
+    command: ["true"]
+  web:
+    build:
+      context: ..
+      dockerfile: webapp/frontend/Dockerfile
+    image: changeradar-web
+    depends_on: [api-base]
+    ports: ["8000:8000"]
+    environment:
+      CR_EMBEDDED_WORKER: "0"          # jobs run in the worker service
+      CR_GITHUB_TOKEN: ${CR_GITHUB_TOKEN:-}
+    volumes: ["changeradar-data:/data"]
+  worker:
+    image: changeradar-web
+    depends_on: [web]
+    command: ["python", "-m", "worker.main"]
+    environment:
+      CR_GITHUB_TOKEN: ${CR_GITHUB_TOKEN:-}
+    volumes: ["changeradar-data:/data"]
+volumes:
+  changeradar-data:

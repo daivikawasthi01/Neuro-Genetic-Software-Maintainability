@@ -27,6 +27,8 @@ import time
 import numpy as np
 import pandas as pd
 
+from src.ann_model import feature_columns
+
 from src.data_collector    import build_dataset_from_repo
 from src.preprocess        import preprocess_dataset
 from src.genetic_algorithm import FeatureSelectionGA
@@ -40,6 +42,7 @@ REPO_REGISTRY: dict = {
     'flask':    'test_repos/flask',
     'requests': 'test_repos/requests',
     'django':   'test_repos/django',
+    'aiohttp':  'test_repos/aiohttp',
     'fastapi':  'test_repos/fastapi',
     'numpy':    'test_repos/numpy',
 }
@@ -52,8 +55,7 @@ def _all_features_mse(csv_file: str, log_transform: bool = True) -> float:
     # Read 5 rows to ensure pandas correctly infers numeric types.
     # Reading 0 rows often results in all-object columns.
     df           = pd.read_csv(csv_file, nrows=5)
-    num_cols     = df.select_dtypes(include=[np.number]).columns.tolist()
-    feat_cols    = [c for c in num_cols if c != 'target_bug_proneness']
+    feat_cols    = feature_columns(df)
     n_features   = len(feat_cols)
     all_mask     = tuple(1 for _ in range(n_features))
     return train_and_evaluate_ann(
@@ -132,8 +134,7 @@ def run_multi_repo(
             continue
 
         n_files       = len(df)
-        feat_cols     = [c for c in df.select_dtypes(include='number').columns
-                         if c != 'target_bug_proneness']
+        feat_cols     = feature_columns(df)
         n_features    = len(feat_cols)
         feature_names = feat_cols
 

@@ -92,14 +92,12 @@ def generate_report(
 
     # ── GA summary ────────────────────────────────────────────────────────────
     if ga_data:
-        mse_badge = _badge(
-            ga_data["best_mse"],
-            thresholds=[0.5, 1.0],
-            labels=["Excellent", "Good", "Poor"],
-            colors=["#34d399", "#fbbf24", "#f87171"],
-        )
+        # No badge on raw MSE. It is in the target's own squared units, so a
+        # fixed threshold grades a repository's commit volume rather than the
+        # model: 0.9 is a good error on flask and 16 is a good error on scrapy.
+        # The scale-free judgement lives on R² in the baseline table below.
         rows = [
-            ("Best MSE",           f"{ga_data['best_mse']:.4f} &nbsp;{mse_badge}"),
+            ("Best MSE",           f"{ga_data['best_mse']:.4f}"),
             ("Best Fitness",        f"{ga_data['best_fitness']:.4f}"),
             ("Features selected",   f"{ga_data['n_selected']} / {ga_data['n_total']}"),
             ("Feature reduction",   f"{(1 - ga_data['n_selected']/ga_data['n_total'])*100:.0f}%"),
@@ -118,13 +116,20 @@ def generate_report(
             d = bl_data.get(method_key, {})
             mean = d.get("mean", float("nan"))
             std  = d.get("std",  float("nan"))
+            r2   = d.get("r2_mean")
+            if r2 is None:
+                rows.append((label, f"{mean:.4f} ± {std:.4f}"))
+                continue
+            # Graded on 1 - R², the share of variance left unexplained. Unlike
+            # raw MSE this means the same thing on every repository.
             badge = _badge(
-                mean,
-                thresholds=[0.5, 1.0],
+                1.0 - r2,
+                thresholds=[0.5, 0.8],
                 labels=["Good", "Moderate", "Poor"],
                 colors=["#34d399", "#fbbf24", "#f87171"],
             )
-            rows.append((label, f"{mean:.4f} ± {std:.4f} &nbsp;{badge}"))
+            rows.append((label,
+                         f"{mean:.4f} ± {std:.4f} &nbsp;(R² {r2:+.3f}) &nbsp;{badge}"))
         sections.append(_section("Baseline Comparison", _kv_table(rows)))
 
     # ── Statistical significance ──────────────────────────────────────────────
